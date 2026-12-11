@@ -153,7 +153,8 @@ html[dir=rtl] .toast{transform:translateX(50%)}
 footer{max-width:1320px;margin:auto;padding:0 max(4vw,16px) 30px;font-size:14px;color:var(--mute)}
 .note{font-size:14px;color:var(--mute);margin-top:8px}
 @media (max-width:980px){.grid2,.g15,.g16{grid-template-columns:minmax(0,1fr)}.rooms{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media (max-width:600px){#mimicFig{min-height:560px}.f2,.seg{grid-template-columns:minmax(0,1fr)}.meter{grid-template-columns:minmax(0,1fr) 9.5em}.meter .track{grid-column:1/-1;grid-row:2}.who{grid-template-columns:minmax(0,8em) minmax(0,1fr) 5em}.log{grid-template-columns:4.5em minmax(0,1fr)}.log .x{grid-column:2}table{font-size:14px}th,td{padding:6px 4px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flex;justify-content:space-between;gap:12px;border:0;padding:3px 0;text-align:start}.stack td::before{content:attr(data-l);color:var(--mute);font-size:13px}.stack td.n{text-align:end}.rooms{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.room{padding:10px}}
+@media (max-width:760px){#mimicFig{min-height:478px}}
+@media (max-width:600px){.f2,.seg{grid-template-columns:minmax(0,1fr)}.meter{grid-template-columns:minmax(0,1fr) 9.5em}.meter .track{grid-column:1/-1;grid-row:2}.who{grid-template-columns:minmax(0,8em) minmax(0,1fr) 5em}.log{grid-template-columns:4.5em minmax(0,1fr)}.log .x{grid-column:2}table{font-size:14px}th,td{padding:6px 4px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flex;justify-content:space-between;gap:12px;border:0;padding:3px 0;text-align:start}.stack td::before{content:attr(data-l);color:var(--mute);font-size:13px}.stack td:not([data-l]){justify-content:flex-start}.stack td:not([data-l])::before{content:none}.stack td.n{text-align:end}.rooms{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.room{padding:10px}}
 </style>
 </head>
 <body>
@@ -367,7 +368,7 @@ occ_title:['Space over the next two weeks','المساحة في الأسبوعي
 dd_title:['On {d}','يوم {d}'],dd_std:['Standard: {u} of 15 taken','عادي: {u} من 15 مشغول'],dd_pri:['Priority: {u} of 5 taken','مميز: {u} من 5 مشغول'],
 new_bk:['New booking','حجز جديد'],f_farmer:['Farmer\'s name','اسم المزارع'],f_phone:['Mobile number','رقم الموبايل'],f_village:['Village','القرية'],f_crop:['Crop','المحصول'],f_room:['Room','الغرفة'],f_crates:['Crates (22.5 kg each)','عدد الصناديق (22.5 كيلو للصندوق)'],f_start:['Bringing it on','يوم التسليم'],f_days:['For how many days','لمدة كام يوم'],
 tier_std:['Standard, 8 piasters/kg a day','عادي، 8 قروش للكيلو في اليوم'],tier_pri:['Priority, 12 piasters/kg a day','مميز، 12 قرش للكيلو في اليوم'],f_free:['New farmer: first month free','مزارع جديد: أول شهر مجانًا'],f_submit:['Book it','احجز'],
-est_bill:['It will cost about','التكلفة تقريبًا'],est_line:['{kg} kg on {p} pallet(s) for {d} days.','{kg} كيلو على {p} منصة لمدة {d} يوم.'],est_free:['First 30 days free.','أول 30 يوم مجانًا.'],est_pick:['Collect by {d}.','الاستلام قبل {d}.'],
+est_bill:['It will cost about','التكلفة تقريبًا'],est_line:['{kg} kg on {p} for {d} days.','{kg} كيلو على {p} منصة لمدة {d} يوم.'],est_free:['First 30 days free.','أول 30 يوم مجانًا.'],est_pick:['Collect by {d}.','الاستلام قبل {d}.'],
 err_req:['Please fill in the farmer\'s name, the crates and the dates.','من فضلك اكتب اسم المزارع وعدد الصناديق والتاريخ.'],err_full:['Room {r} has no {k} space left on {d}. Try another day or the other type of space.','غرفة {r} مفيهاش مساحة {k} يوم {d}. جرب يوم تاني أو النوع التاني.'],k_std:['standard','عادية'],k_pri:['priority','مميزة'],err_past:['That date has already passed.','التاريخ ده عدى خلاص.'],
 ok_booked:['Booked. Booking number {id}.','تم الحجز. رقم الحجز {id}.'],
 bk_list:['All bookings','كل الحجوزات'],search:['Search by name, village or number','ابحث بالاسم أو القرية أو الرقم'],open_f:['Current','الحالية'],all:['All','الكل'],
@@ -667,7 +668,7 @@ function drawMimic(){
  const v=V,nar=W<640,tr=v.tr,off=tr||v.rest;
  let P=[],Q=[],pw,sh;
  if(!nar){const pad=Math.max(10,W*0.02),st=(W-2*pad)/6;pw=Math.min(124,st-30);sh=58;for(let i=0;i<6;i++)P.push({x:pad+st*(i+.5),y:sh/2+40});const st2=(W-2*pad)/4;for(let i=0;i<4;i++)Q.push({x:pad+st2*(i+.5),y:H-82})}
- else{const pad=10,st=(W-2*pad)/3;pw=Math.min(104,st-34);sh=50;const y1=H*0.15,y2=H*0.46;[[0,y1],[1,y1],[2,y1],[2,y2],[1,y2],[0,y2]].forEach(a=>P.push({x:pad+st*(a[0]+.5),y:a[1]}));const st2=(W-2*pad)/4;for(let i=0;i<4;i++)Q.push({x:pad+st2*(i+.5),y:H*0.8})}
+ else{const pad=10,st=(W-2*pad)/3;pw=Math.min(104,st-34);sh=50;const y1=62,y2=227;[[0,y1],[1,y1],[2,y1],[2,y2],[1,y2],[0,y2]].forEach(a=>P.push({x:pad+st*(a[0]+.5),y:a[1]}));const st2=(W-2*pad)/4;for(let i=0;i<4;i++)Q.push({x:pad+st2*(i+.5),y:397})}
  const qw=Math.min(pw,(W/4)-34);
  let g=`<defs>${['mat','gas','gly','pow'].map(c=>`<marker id="ar-${c}" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="var(--${c})"/></marker>`).join('')}</defs>`;
  const line=(d,c,run)=>`<path d="${d}" class="flow ${run?'run':'idle'}" stroke="var(--${c})" marker-end="url(#ar-${c})"/>`;
@@ -740,7 +741,7 @@ function estimate(){
  const f=formVals(),kg=f.crates*CRATE,pal=Math.ceil(f.crates/PERPAL);
  const bill=f.crates&&f.days?billOf({...f,status:'reserved',inKg:0}):0;
  const clash=f.start&&f.days&&pal?check(f.room,f.start,f.days,pal,f.tier):null;
- setH($('#bEst'),`<div class="small mute">${esc(t('est_bill'))}</div><div class="big">EGP ${nf(bill)}</div><div class="small">${esc(t('est_line',{kg:nf(kg),p:pal,d:f.days}))} ${f.free?esc(t('est_free'))+' ':''}${f.start&&f.days?esc(t('est_pick',{d:dl(addDays(f.start,f.days))})):''}</div>`);
+ setH($('#bEst'),`<div class="small mute">${esc(t('est_bill'))}</div><div class="big">EGP ${nf(bill)}</div><div class="small">${esc(t('est_line',{kg:nf(kg),p:lang==='ar'?pal:pal+(pal===1?' pallet':' pallets'),d:f.days}))} ${f.free?esc(t('est_free'))+' ':''}${f.start&&f.days?esc(t('est_pick',{d:dl(addDays(f.start,f.days)).replace(/ /g,'\u00a0')})):''}</div>`);
  $('#bErr').textContent=clash?t('err_full',{k:t(f.tier==='pri'?'k_pri':'k_std'),r:ROOMS[f.room].n,d:dl(clash)}):'';
  return {f,pal,clash};
 }
