@@ -55,7 +55,7 @@ p{margin:0 0 10px}
 .sec{margin-top:22px}
 .fig{position:relative;min-height:340px}
 .fig>svg{position:absolute;inset:0;width:100%;height:100%;direction:ltr;overflow:visible}
-#mimicFig{min-height:410px}
+#mimicFig{min-height:350px}
 svg text{font-family:inherit;fill:var(--ink)}
 .ax{font-size:13px;fill:var(--mute)}
 .lb{font-size:13px;font-weight:600}
@@ -124,7 +124,7 @@ td{padding:9px 8px;border-bottom:1px solid var(--line);vertical-align:middle}
 td.n{text-align:end;font-variant-numeric:tabular-nums;white-space:nowrap}
 .nw{white-space:nowrap}
 .acts{display:flex;flex-wrap:wrap;gap:6px}
-.meter{display:grid;grid-template-columns:minmax(0,15em) minmax(0,1fr) 8em;gap:10px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)}
+.meter{display:grid;grid-template-columns:minmax(0,15em) minmax(0,1fr) 9.5em;gap:10px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)}
 .track{position:relative;height:14px;background:var(--line);border-radius:7px}
 .track>span{position:absolute;inset-inline-start:0;top:0;bottom:0;border-radius:7px;background:var(--g)}
 .track>span.w{background:var(--warn)}
@@ -153,7 +153,7 @@ html[dir=rtl] .toast{transform:translateX(50%)}
 footer{max-width:1320px;margin:auto;padding:0 max(4vw,16px) 30px;font-size:14px;color:var(--mute)}
 .note{font-size:14px;color:var(--mute);margin-top:8px}
 @media (max-width:980px){.grid2,.g15,.g16{grid-template-columns:minmax(0,1fr)}.rooms{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media (max-width:600px){#mimicFig{min-height:560px}.f2,.seg{grid-template-columns:minmax(0,1fr)}.meter{grid-template-columns:minmax(0,1fr) 7.5em}.meter .track{grid-column:1/-1;grid-row:2}.who{grid-template-columns:minmax(0,8em) minmax(0,1fr) 5em}.log{grid-template-columns:4.5em minmax(0,1fr)}.log .x{grid-column:2}table{font-size:14px}th,td{padding:6px 4px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flex;justify-content:space-between;gap:12px;border:0;padding:3px 0;text-align:start}.stack td::before{content:attr(data-l);color:var(--mute);font-size:13px}.stack td.n{text-align:end}.rooms{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.room{padding:10px}}
+@media (max-width:600px){#mimicFig{min-height:560px}.f2,.seg{grid-template-columns:minmax(0,1fr)}.meter{grid-template-columns:minmax(0,1fr) 9.5em}.meter .track{grid-column:1/-1;grid-row:2}.who{grid-template-columns:minmax(0,8em) minmax(0,1fr) 5em}.log{grid-template-columns:4.5em minmax(0,1fr)}.log .x{grid-column:2}table{font-size:14px}th,td{padding:6px 4px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flex;justify-content:space-between;gap:12px;border:0;padding:3px 0;text-align:start}.stack td::before{content:attr(data-l);color:var(--mute);font-size:13px}.stack td.n{text-align:end}.rooms{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.room{padding:10px}}
 </style>
 </head>
 <body>
@@ -666,7 +666,7 @@ function drawMimic(){
  const s=$('#mimic');if(!s||view!=='overview'||!V)return;const W=s.clientWidth,H=s.clientHeight;if(!W)return;
  const v=V,nar=W<640,tr=v.tr,off=tr||v.rest;
  let P=[],Q=[],pw,sh;
- if(!nar){const pad=Math.max(10,W*0.02),st=(W-2*pad)/6;pw=Math.min(124,st-30);sh=58;for(let i=0;i<6;i++)P.push({x:pad+st*(i+.5),y:H*0.29});const st2=(W-2*pad)/4;for(let i=0;i<4;i++)Q.push({x:pad+st2*(i+.5),y:H*0.79})}
+ if(!nar){const pad=Math.max(10,W*0.02),st=(W-2*pad)/6;pw=Math.min(124,st-30);sh=58;for(let i=0;i<6;i++)P.push({x:pad+st*(i+.5),y:sh/2+40});const st2=(W-2*pad)/4;for(let i=0;i<4;i++)Q.push({x:pad+st2*(i+.5),y:H-82})}
  else{const pad=10,st=(W-2*pad)/3;pw=Math.min(104,st-34);sh=50;const y1=H*0.15,y2=H*0.46;[[0,y1],[1,y1],[2,y1],[2,y2],[1,y2],[0,y2]].forEach(a=>P.push({x:pad+st*(a[0]+.5),y:a[1]}));const st2=(W-2*pad)/4;for(let i=0;i<4;i++)Q.push({x:pad+st2*(i+.5),y:H*0.8})}
  const qw=Math.min(pw,(W/4)-34);
  let g=`<defs>${['mat','gas','gly','pow'].map(c=>`<marker id="ar-${c}" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="var(--${c})"/></marker>`).join('')}</defs>`;
