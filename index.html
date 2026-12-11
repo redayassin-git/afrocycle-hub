@@ -1,0 +1,888 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AfroCycle Hub App</title>
+<meta name="claude:search" content="Web app for a farm cold store run on crop residue. Farmers book pallet space in four cold rooms and get a booking message; staff follow the rooms, gasifier, chillers, solar panels and battery on a live diagram, practise safety drills, record straw and stalk deliveries and keep a list of maintenance jobs. Green and white, in Arabic and English.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday: the way the hub staff would talk to a farmer at the gate
+   IDEA the hub's own wall board: a drawing of the plant, the room list and the delivery book
+   PICTURE live drawing of the plant from straw store to cold rooms; a drawn fuel store with four bays on the residue page
+   COLOUR white ground, Week 1 green band #2E7D32, pale #E8F5E9 panels, #81C784 support; amber and red only for warnings
+   TYPE IBM Plex Sans 700 + IBM Plex Sans; IBM Plex Sans Arabic in Arabic
+   LAYOUT green header band and tabs; each tab opens with its working thing; phone stacks to one column */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0b1710);--surf:light-dark(#f4faf4,#0f1f15);--pale:light-dark(#E8F5E9,#16301d);--ink:light-dark(#12241a,#e3efe5);--mute:light-dark(#4a6152,#a3bba9);--line:light-dark(#cfe2d2,#26432f);--g:light-dark(#2E7D32,#6cc070);--g2:light-dark(#81C784,#3f7d45);--band:light-dark(#2E7D32,#163c1a);--warn:light-dark(#975600,#f0a43a);--bad:light-dark(#c62828,#ff7062);--badbg:light-dark(#fdecea,#3a1512);--warnbg:light-dark(#fff3e0,#33240c);--okbg:light-dark(#E8F5E9,#16301d);--gas:light-dark(#d4621a,#f08c45);--gly:light-dark(#1b7896,#4fb5d6);--mat:light-dark(#8a6248,#c49a7c);--pow:light-dark(#9c7c00,#e0c04a);--r1:light-dark(#257de0,#338ced);--r2:light-dark(#f47230,#e76624);--r3:light-dark(#00b894,#00a888);--r4:light-dark(#f2a600,#d28e05)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 'IBM Plex Sans','IBM Plex Sans Arabic',system-ui,sans-serif;overflow-x:clip}
+html[lang=ar] body{font-family:'IBM Plex Sans Arabic','IBM Plex Sans',system-ui,sans-serif}
+header{background:var(--band);color:#fff}
+.top{display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px;padding:14px max(4vw,16px) 4px;max-width:1320px;margin:auto}
+.brand{flex:1 1 260px}
+.brand small{display:block;font-size:14px;opacity:.88}
+.brand b{display:block;font-size:clamp(24px,3vw,32px);line-height:1.1;letter-spacing:-.01em;font-weight:700}
+.chips{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.chip{display:inline-flex;align-items:center;gap:6px;border-radius:999px;padding:5px 11px;font-size:14px;background:rgba(255,255,255,.16);color:#fff;white-space:nowrap;border:0;font-family:inherit;text-decoration:none}
+.chip.bad{background:#c62828}
+.chip i{width:8px;height:8px;border-radius:50%;background:#b9f6bd;display:inline-block}
+.chip.bad i{background:#fff}
+.lang{background:#fff;color:#2E7D32;border:0;border-radius:8px;padding:0 14px;min-height:40px;font:inherit;font-weight:600;cursor:pointer}
+nav{display:flex;gap:2px;overflow-x:auto;padding:0 max(4vw,16px);max-width:1320px;margin:auto;scrollbar-width:none}
+nav a{flex:none;color:#fff;text-decoration:none;padding:12px 14px 10px;font-weight:500;border-bottom:3px solid transparent;opacity:.86;min-height:44px}
+nav a[aria-current=page]{border-color:#fff;opacity:1;font-weight:700}
+nav a:focus-visible{outline:2px solid #fff;outline-offset:-4px}
+main{max-width:1320px;margin:auto;padding:22px max(4vw,16px) 40px}
+.view[hidden]{display:none}
+h1{font-size:clamp(28px,3.4vw,40px);line-height:1.08;letter-spacing:-.02em;margin:0 0 6px;text-wrap:balance}
+h2{font-size:20px;line-height:1.2;margin:0 0 12px}
+h3{font-size:16px;margin:0 0 8px}
+p{margin:0 0 10px}
+.lead{color:var(--mute);max-width:72ch;margin-bottom:18px;font-size:17px}
+.mute{color:var(--mute)}
+.small{font-size:14px}
+.panel{background:var(--surf);border:1px solid var(--line);border-radius:12px;padding:16px}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
+.g15{grid-template-columns:minmax(0,1.5fr) minmax(0,1fr)}
+.g16{grid-template-columns:minmax(0,1.6fr) minmax(0,1fr)}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.lst{display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end}
+.sec{margin-top:22px}
+.fig{position:relative;min-height:340px}
+.fig>svg{position:absolute;inset:0;width:100%;height:100%;direction:ltr;overflow:visible}
+#mimicFig{min-height:410px}
+svg text{font-family:inherit;fill:var(--ink)}
+.ax{font-size:13px;fill:var(--mute)}
+.lb{font-size:13px;font-weight:600}
+.grid{stroke:var(--line);stroke-width:1}
+.tip{position:absolute;pointer-events:none;background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:6px 9px;font-size:13px;box-shadow:0 4px 14px rgba(0,0,0,.12);white-space:nowrap;z-index:3}
+.tip[hidden]{display:none}
+.legend{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:14px;color:var(--mute);margin:6px 0}
+.legend span{display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
+.legend b{display:inline-block;width:18px;height:3px;border-radius:2px}
+.legend b.dot{width:10px;height:10px;border-radius:50%}
+.flow{stroke-dasharray:7 7;fill:none;stroke-width:3;stroke-linecap:round}
+.flow.run{animation:dash 1.1s linear infinite}
+.flow.idle{opacity:.35;stroke-dasharray:2 6}
+@keyframes dash{to{stroke-dashoffset:-14}}
+@media (prefers-reduced-motion:reduce){.flow.run{animation:none}}
+.st-name{font-size:14px;font-weight:600}
+.st-tag{font-size:13px;fill:var(--mute)}
+.st-val{font-size:14px;font-weight:700}
+.rooms{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.room{border:1px solid var(--line);border-radius:12px;padding:12px 14px;background:var(--bg);border-top:6px solid var(--rc)}
+.room .hd{display:flex;justify-content:space-between;gap:8px;align-items:baseline}
+.room .t{font-size:clamp(28px,3vw,36px);font-weight:700;line-height:1.1;font-variant-numeric:tabular-nums;white-space:nowrap;margin-top:4px}
+.room.alarm .t{color:var(--bad)}
+.bar{height:8px;border-radius:4px;background:var(--line);overflow:hidden;margin:6px 0 2px}
+.bar>span{display:block;height:100%;background:var(--g);border-radius:4px}
+.pill{display:inline-block;border-radius:999px;padding:2px 9px;font-size:13px;font-weight:600;white-space:nowrap;background:var(--okbg);color:var(--g)}
+.pill.w{background:var(--warnbg);color:var(--warn)}
+.pill.b{background:var(--badbg);color:var(--bad)}
+.pill.n{background:var(--surf);color:var(--mute);border:1px solid var(--line)}
+.btn{font:inherit;font-size:15px;min-height:44px;padding:0 16px;border-radius:8px;border:1px solid var(--g);background:var(--g);color:light-dark(#fff,#07130b);font-weight:600;cursor:pointer;white-space:nowrap}
+.btn.ghost{background:transparent;color:var(--g)}
+.btn.sm{min-height:38px;padding:0 11px;font-size:14px}
+.btn.warnb{border-color:var(--bad);background:var(--bad);color:#fff}
+.btn.on{background:var(--warn);border-color:var(--warn);color:#fff}
+.btn:hover{filter:brightness(1.07)}
+.btn:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid var(--g2);outline-offset:2px}
+form.panel{display:grid;gap:12px;align-content:start}
+.f{display:grid;gap:4px;font-size:14px;color:var(--mute);font-weight:500}
+.f2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+input,select,textarea{font:inherit;font-size:16px;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:8px;min-height:44px;padding:0 10px;width:100%}
+textarea{padding:10px;min-height:170px;font-size:15px;line-height:1.5}
+.check{display:flex;gap:10px;align-items:center;font-size:15px;color:var(--ink)}
+.check input{width:22px;height:22px;min-height:0;accent-color:var(--g)}
+.seg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.seg label{display:flex;gap:8px;align-items:center;border:1px solid var(--line);border-radius:8px;padding:8px 10px;font-size:14px;color:var(--ink);cursor:pointer;background:var(--bg)}
+.seg input{width:18px;height:18px;min-height:0;accent-color:var(--g)}
+.est{background:var(--pale);border-radius:10px;padding:12px}
+.est .big{font-size:28px;font-weight:700;white-space:nowrap}
+.err{color:var(--bad);font-weight:600;font-size:14px}
+.occ{display:grid;gap:4px;align-items:stretch}
+.occ .rl{font-size:14px;font-weight:600;display:flex;align-items:center;gap:6px;white-space:nowrap;padding-inline-end:4px}
+.occ .rl i{width:10px;height:10px;border-radius:50%;background:var(--rc);display:inline-block;flex:none}
+.occ .dh{font-size:13px;color:var(--mute);text-align:center;line-height:1.2;padding-bottom:4px}
+.occ .dh b{display:block;color:var(--ink);font-size:14px}
+.cell{position:relative;height:52px;border-radius:6px;background:var(--surf);border:1px solid var(--line);overflow:hidden;cursor:pointer;padding:0;font:inherit;color:var(--ink)}
+.cell>span{position:absolute;left:0;right:0;bottom:0;background:var(--g2);opacity:.75}
+.cell.full>span{background:var(--warn);opacity:.55}
+.cell>em{position:relative;font-style:normal;font-size:13px;font-weight:600}
+.cell.sel{outline:3px solid var(--g);outline-offset:-1px}
+.dayd{margin-top:16px;border-top:1px solid var(--line);padding-top:12px}
+.dayd .dr{display:grid;grid-template-columns:minmax(0,6em) minmax(0,1fr) minmax(0,1fr);gap:12px;align-items:center;padding:5px 0;font-size:14px}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th{text-align:start;font-size:13px;color:var(--mute);font-weight:600;padding:8px;border-bottom:2px solid var(--line);white-space:nowrap}
+td{padding:9px 8px;border-bottom:1px solid var(--line);vertical-align:middle}
+td.n{text-align:end;font-variant-numeric:tabular-nums;white-space:nowrap}
+.nw{white-space:nowrap}
+.acts{display:flex;flex-wrap:wrap;gap:6px}
+.meter{display:grid;grid-template-columns:minmax(0,15em) minmax(0,1fr) 8em;gap:10px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)}
+.track{position:relative;height:14px;background:var(--line);border-radius:7px}
+.track>span{position:absolute;inset-inline-start:0;top:0;bottom:0;border-radius:7px;background:var(--g)}
+.track>span.w{background:var(--warn)}
+.track>span.b{background:var(--bad)}
+.track>i{position:absolute;top:-4px;bottom:-4px;width:2px;background:var(--ink)}
+.track>i.t{background:var(--bad)}
+.esd{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin:12px 0}
+.esd>div{border:1px solid var(--line);border-radius:10px;padding:10px 12px;background:var(--bg)}
+.esd b{display:block;font-size:15px}
+.scen{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}
+.mt{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 14px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line)}
+.mt h3{margin:0;font-weight:600}
+.log{display:grid;grid-template-columns:5.5em minmax(0,1fr) auto;gap:4px 14px;align-items:start;padding:12px 0;border-bottom:1px solid var(--line)}
+.log .d{font-weight:700;white-space:nowrap;font-size:17px;line-height:1.3}
+.log .d small{display:block;font-weight:400;font-size:13px;color:var(--mute)}
+.log p{margin:0;font-size:16px}
+.who{display:grid;grid-template-columns:minmax(0,11em) minmax(0,1fr) 5.5em;gap:10px;align-items:center;padding:6px 0;font-size:15px}
+.who .tr{height:12px;border-radius:6px;background:var(--line);overflow:hidden}
+.who .tr>span{display:block;height:100%;background:var(--mat);border-radius:6px}
+.dlg{position:fixed;inset:0;background:rgba(0,0,0,.45);display:grid;place-items:center;padding:16px;z-index:10}
+.dlg[hidden]{display:none}
+.dlg .box{background:var(--bg);color:var(--ink);border-radius:14px;padding:20px;width:min(520px,100%);max-height:90vh;overflow:auto;display:grid;gap:12px}
+.toast{position:fixed;bottom:18px;inset-inline-start:50%;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:10px;font-size:15px;z-index:11;max-width:min(560px,92vw)}
+html[dir=rtl] .toast{transform:translateX(50%)}
+.toast[hidden]{display:none}
+footer{max-width:1320px;margin:auto;padding:0 max(4vw,16px) 30px;font-size:14px;color:var(--mute)}
+.note{font-size:14px;color:var(--mute);margin-top:8px}
+@media (max-width:980px){.grid2,.g15,.g16{grid-template-columns:minmax(0,1fr)}.rooms{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:600px){#mimicFig{min-height:560px}.f2,.seg{grid-template-columns:minmax(0,1fr)}.meter{grid-template-columns:minmax(0,1fr) 7.5em}.meter .track{grid-column:1/-1;grid-row:2}.who{grid-template-columns:minmax(0,8em) minmax(0,1fr) 5em}.log{grid-template-columns:4.5em minmax(0,1fr)}.log .x{grid-column:2}table{font-size:14px}th,td{padding:6px 4px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flex;justify-content:space-between;gap:12px;border:0;padding:3px 0;text-align:start}.stack td::before{content:attr(data-l);color:var(--mute);font-size:13px}.stack td.n{text-align:end}.rooms{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.room{padding:10px}}
+</style>
+</head>
+<body>
+<header>
+  <div class="top">
+    <div class="brand"><small data-i="brand">AfroCycle Energy</small><b data-i="hub">Quesna cold hub</b></div>
+    <div class="chips">
+      <span class="chip" id="clock">--:--</span>
+      <span class="chip" data-i="simpill">Demo readings</span>
+      <a class="chip" id="esdChip" href="#monitor"><i></i><span>Plant safe</span></a>
+      <button class="lang" id="langBtn" type="button">عربي</button>
+    </div>
+  </div>
+  <nav id="nav">
+    <a href="#overview" data-v="overview" data-i="n_overview">The hub</a>
+    <a href="#bookings" data-v="bookings" data-i="n_bookings">Bookings</a>
+    <a href="#monitor" data-v="monitor" data-i="n_monitor">Equipment</a>
+    <a href="#intake" data-v="intake" data-i="n_intake">Residue</a>
+    <a href="#maintenance" data-v="maintenance" data-i="n_maint">Jobs</a>
+  </nav>
+</header>
+
+<main>
+<section class="view" id="v-overview">
+  <h1 id="ovTitle">The hub</h1>
+  <p class="lead" id="ovSum"></p>
+  <div class="panel" style="padding:10px 12px 6px">
+    <div class="fig" id="mimicFig"><svg id="mimic" role="img" aria-label="Drawing of the plant"></svg></div>
+    <div class="legend" id="mimicLegend"></div>
+  </div>
+  <div class="rooms sec" id="ovRooms"></div>
+  <div class="sec grid2">
+    <div class="panel"><h2 data-i="today_title">Coming and going today</h2><div id="ovToday"></div></div>
+    <div class="panel"><h2 data-i="al_title">Alerts</h2><div id="ovAlarms"></div></div>
+  </div>
+</section>
+
+<section class="view" id="v-bookings" hidden>
+  <h1 data-i="bk_title">Book cold storage</h1>
+  <p class="lead" data-i="bk_lead"></p>
+  <div class="grid2 g15">
+    <div class="panel">
+      <div class="row" style="justify-content:space-between"><h2 style="margin:0" data-i="occ_title">Space over the next two weeks</h2><span class="small mute" data-i="occ_hint">Tap a day to book it.</span></div>
+      <div class="scroll" style="margin-top:10px"><div class="occ" id="occ"></div></div>
+      <div class="legend"><span><b style="background:var(--g2);height:10px;width:14px"></b><span data-i="occ_used">Pallet spaces taken, out of 20</span></span><span><b style="background:var(--warn);opacity:.6;height:10px;width:14px"></b><span data-i="occ_full">Nearly full</span></span></div>
+      <div class="dayd" id="dayD"></div>
+    </div>
+    <form class="panel" id="bkForm" novalidate>
+      <h2 style="margin:0" data-i="new_bk">New booking</h2>
+      <div class="f2">
+        <label class="f"><span data-i="f_farmer">Farmer's name</span><input id="bFarmer" autocomplete="off" required></label>
+        <label class="f"><span data-i="f_phone">Mobile number</span><input id="bPhone" inputmode="tel" autocomplete="off"></label>
+      </div>
+      <div class="f2">
+        <label class="f"><span data-i="f_village">Village</span><input id="bVillage" autocomplete="off"></label>
+        <label class="f"><span data-i="f_crop">Crop</span><select id="bCrop"></select></label>
+      </div>
+      <div class="f2">
+        <label class="f"><span data-i="f_room">Room</span><select id="bRoom"></select></label>
+        <label class="f"><span data-i="f_crates">Crates (22.5 kg each)</span><input id="bCrates" type="number" min="1" max="560" step="1" value="40" inputmode="numeric"></label>
+      </div>
+      <div class="f2">
+        <label class="f"><span data-i="f_start">Bringing it on</span><input id="bStart" type="date"></label>
+        <label class="f"><span data-i="f_days">For how many days</span><input id="bDays" type="number" min="1" max="180" step="1" value="21" inputmode="numeric"></label>
+      </div>
+      <div class="seg" role="radiogroup">
+        <label><input type="radio" name="tier" value="std" checked><span data-i="tier_std">Standard</span></label>
+        <label><input type="radio" name="tier" value="pri"><span data-i="tier_pri">Priority</span></label>
+      </div>
+      <label class="check"><input type="checkbox" id="bFree"><span data-i="f_free">New farmer: first month free</span></label>
+      <div class="est" id="bEst"></div>
+      <div class="err" id="bErr" role="alert"></div>
+      <button class="btn" type="submit" data-i="f_submit">Book it</button>
+    </form>
+  </div>
+  <div class="panel sec">
+    <div class="row" style="justify-content:space-between;margin-bottom:8px">
+      <h2 style="margin:0" data-i="bk_list">All bookings</h2>
+      <div class="lst">
+        <input id="bkSearch" style="width:min(300px,100%)" data-ip="search">
+        <select id="bkFilter" style="width:auto"></select>
+      </div>
+    </div>
+    <div id="bkTable"></div>
+    <p class="note" id="bkMode"></p>
+  </div>
+</section>
+
+<section class="view" id="v-monitor" hidden>
+  <h1 data-i="mo_title">How the equipment is doing</h1>
+  <p class="lead" data-i="mo_lead"></p>
+  <h2 data-i="sec_rooms">Cold rooms</h2>
+  <div class="rooms" id="moRooms"></div>
+  <div class="panel sec">
+    <h3 data-i="ch_rooms">Room temperatures over the last 24 hours (°C)</h3>
+    <div class="legend" id="lgRooms"></div>
+    <div class="fig" id="chRooms" style="min-height:280px"><svg></svg><div class="tip" hidden></div></div>
+  </div>
+  <div class="sec grid2">
+    <div class="panel"><h2 data-i="sec_thermal">Gasifier and chillers</h2><div id="moThermal"></div></div>
+    <div class="panel"><h2 data-i="sec_power">Solar and battery</h2><div id="moPower"></div>
+      <h3 style="margin-top:14px" data-i="ch_power">Solar power and plant use over 24 hours (kW)</h3>
+      <div class="legend" id="lgPower"></div>
+      <div class="fig" id="chPower" style="min-height:220px"><svg></svg><div class="tip" hidden></div></div>
+      <h3 style="margin-top:10px" data-i="ch_soc">Battery charge over 24 hours (%)</h3>
+      <div class="fig" id="chSoc" style="min-height:170px"><svg></svg><div class="tip" hidden></div></div>
+    </div>
+  </div>
+  <div class="panel sec">
+    <h2 data-i="sec_safety">Safety</h2>
+    <h3 data-i="gd_title">Gas sensors</h3>
+    <p class="small mute" data-i="gd_hint"></p>
+    <div id="moGas"></div>
+    <div class="esd" id="moEsd"></div>
+    <div class="row"><button class="btn warnb" type="button" id="resetBtn" data-i="reset">Reset after a safety stop</button><span class="small mute" data-i="reset_hint"></span></div>
+    <h3 style="margin-top:18px" data-i="sc_title">Practice drills</h3>
+    <p class="small mute" data-i="sc_note"></p>
+    <div class="scen" id="moScen"></div>
+    <h3 style="margin-top:14px" data-i="al_title">Alerts</h3>
+    <div id="moAlarms"></div>
+  </div>
+</section>
+
+<section class="view" id="v-intake" hidden>
+  <h1 data-i="in_title">Straw and stalks</h1>
+  <p class="lead" id="inLead"></p>
+  <div class="grid2 g15">
+    <div class="panel">
+      <h2 data-i="in_store">The fuel store</h2>
+      <div class="fig" id="storeFig" style="min-height:250px"><svg id="storeSvg" role="img"></svg></div>
+      <p class="note" data-i="in_count"></p>
+      <h3 style="margin-top:16px" data-i="in_who">Who brought residue since the last count</h3>
+      <div id="inWho"></div>
+    </div>
+    <form class="panel" id="inForm" novalidate>
+      <h2 style="margin:0" data-i="in_new">Record a load</h2>
+      <div class="f2">
+        <label class="f"><span data-i="f_date">Date</span><input id="iDate" type="date"></label>
+        <label class="f"><span data-i="f_type">What was brought</span><select id="iType"></select></label>
+      </div>
+      <label class="f"><span data-i="f_supplier">Brought by</span><input id="iSup" autocomplete="off"></label>
+      <div class="f2">
+        <label class="f"><span data-i="f_kg">Weight on the scale (kg)</span><input id="iKg" type="number" min="1" step="1" inputmode="numeric"></label>
+        <label class="f"><span data-i="f_moist">Moisture, if measured (%)</span><input id="iMoist" type="number" min="0" max="80" step="0.5" inputmode="decimal"></label>
+      </div>
+      <label class="f"><span data-i="f_note">Note</span><input id="iNote" autocomplete="off"></label>
+      <div class="err" id="iErr" role="alert"></div>
+      <button class="btn" type="submit" data-i="f_log">Save</button>
+    </form>
+  </div>
+  <div class="panel sec"><h2 data-i="in_log">Recent loads</h2><div id="inList"></div></div>
+</section>
+
+<section class="view" id="v-maintenance" hidden>
+  <h1 data-i="mt_title">Jobs to do</h1>
+  <p class="lead" data-i="mt_lead"></p>
+  <div class="grid2 g16">
+    <div class="panel"><div class="row" style="justify-content:space-between"><h2 style="margin:0" data-i="mt_list">Next up</h2><label class="f" style="width:min(220px,100%)"><span data-i="f_by">Your name</span><input id="mBy" autocomplete="off"></label></div><div id="mtList"></div></div>
+    <form class="panel" id="mtForm" novalidate>
+      <h2 style="margin:0" data-i="mt_new">Add a job</h2>
+      <label class="f"><span data-i="f_task">What needs doing</span><input id="mTask" autocomplete="off"></label>
+      <div class="f2">
+        <label class="f"><span data-i="f_tag">Equipment</span><input id="mTag" autocomplete="off"></label>
+        <label class="f"><span data-i="f_every">How often (days)</span><input id="mEvery" type="number" min="1" max="730" value="30" inputmode="numeric"></label>
+      </div>
+      <label class="f"><span data-i="f_owner">Who does it</span><input id="mOwner" autocomplete="off"></label>
+      <div class="err" id="mErr" role="alert"></div>
+      <button class="btn" type="submit" data-i="f_add">Add job</button>
+    </form>
+  </div>
+</section>
+</main>
+<footer data-i="foot"></footer>
+
+<div class="dlg" id="dlg" hidden><div class="box" role="dialog" aria-modal="true" id="dlgBox"></div></div>
+<div class="toast" id="toast" hidden></div>
+
+<script>
+{
+const $=(s,r=document)=>r.querySelector(s);
+const $$=(s,r=document)=>[...r.querySelectorAll(s)];
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let lang='en';
+try{lang=localStorage.getItem('ace-lang')||'en'}catch(e){}
+
+const L={
+brand:['AfroCycle Energy','أفروسايكل إنرجي'],
+hub:['Quesna cold hub','ثلاجة قويسنا'],
+simpill:['Demo readings','قراءات تجريبية'],
+n_overview:['The hub','المركز'],n_bookings:['Bookings','الحجز'],n_monitor:['Equipment','المعدات'],n_intake:['Residue','المخلفات'],n_maint:['Jobs','الصيانة'],
+esd_ok:['Plant safe','المحطة آمنة'],esd_trip:['Safety stop','إيقاف أمان'],
+sum_ok:['All four rooms are cold and everything is running','الغرف الأربع باردة وكل شيء يعمل'],
+sum_off:['{r} is warmer than it should be','{r} أدفأ من المطلوب'],
+sum_trip:['The plant has stopped for safety','المحطة توقفت للأمان'],
+sum_rest:['The plant is starting up again','المحطة تبدأ التشغيل من جديد'],
+lead_one:['Chiller A is making {q} kW of cooling from residue gas. ','المبرد A يعطي {q} كيلووات تبريد من غاز المخلفات. '],
+lead_two:['Both chillers are running and making {q} kW of cooling. ','المبردان يعملان ويعطيان {q} كيلووات تبريد. '],
+lead_sun:['The solar panels are giving {p} kW and the battery is {s} % full.','الألواح الشمسية تعطي {p} كيلووات والبطارية مشحونة {s}٪.'],
+lead_night:['The sun is down, so the battery is running the plant. It is {s} % full.','الشمس غابت، فالبطارية هي اللي شغالة دلوقتي. شحنها {s}٪.'],
+lead_trip:['Gas to the burners is cut off and both chillers are off. The rooms stay cold for a few hours. Once the cause is fixed, press reset on the Equipment page.','الغاز مقطوع عن الحوارق والمبردان متوقفان. الغرف تفضل باردة لعدة ساعات. بعد إصلاح السبب اضغط إعادة التشغيل من صفحة المعدات.'],
+lead_rest:['Purging the burners and lighting them again. This takes under a minute.','جارٍ تهوية الحوارق وإشعالها من جديد، وده بياخد أقل من دقيقة.'],
+lg_res:['Straw and fuel','القش والوقود'],lg_gas:['Gas','الغاز'],lg_gly:['Cold liquid to the rooms','السائل البارد للغرف'],lg_pow:['Electricity','الكهرباء'],lg_idle:['Dotted line: nothing flowing','الخط المنقط: لا يوجد تدفق'],
+st_store:['Straw store','مخزن القش'],st_torr:['Fuel roaster','تحميص الوقود'],st_gas:['Gasifier','المُغوِّز'],st_clean:['Gas cleaning','تنقية الغاز'],st_chill:['Chillers','المبردات'],st_rooms:['Cold rooms','غرف التبريد'],st_pv:['Solar panels','الألواح الشمسية'],st_bat:['Battery','البطارية'],st_db:['Switchboard','لوحة الكهرباء'],st_ctl:['Controls','التحكم'],
+to_flare:['to the flare','إلى الشعلة'],idle:['off','متوقف'],healthy:['OK','سليم'],tripped:['Stopped','متوقف'],
+today_title:['Coming and going today','الداخل والخارج اليوم'],today_none:['Nobody is due today.','لا أحد على الموعد اليوم.'],today_stock:['{t} t of produce in the rooms now, out of 50 t.','في الغرف الآن {t} طن من المحاصيل من أصل 50 طن.'],arrive:['Arriving','وصول'],collect:['Collecting','استلام'],
+room:['Room','غرفة'],should:['Should be {sp} °C','المطلوب {sp} درجة'],rh:['humidity {h} %','الرطوبة {h}٪'],pal_today:['{u} of 20 pallet spaces taken today','{u} من 20 مكان منصة مشغولة اليوم'],door_open:['Door open','الباب مفتوح'],warm:['Too warm','أدفأ من اللازم'],sensor:['Sensor TT-{k}1, valve TV-{k}1 at {v} %','الحساس TT-{k}1، الصمام TV-{k}1 مفتوح {v}٪'],
+tomato:['Tomatoes','طماطم'],mango:['Mangoes','مانجو'],potato:['Potatoes','بطاطس'],pepper:['Peppers','فلفل'],orange:['Oranges','برتقال'],mandarin:['Mandarins','يوسفي'],onion:['Onions','بصل'],garlic:['Garlic','ثوم'],
+bk_title:['Book cold storage','احجز مكانًا في التبريد'],
+bk_lead:['Each room takes 20 pallets of 28 crates, about 630 kg a pallet. Storage costs 8 piasters per kilo per day, or 12 piasters for priority space, which always keeps 5 pallet spaces free in every room. New farmers store free for the first month.','كل غرفة تشيل 20 منصة، على كل منصة 28 صندوق، يعني حوالي 630 كيلو. التخزين بـ8 قروش للكيلو في اليوم، أو 12 قرش للمساحة المميزة، وليها 5 أماكن محجوزة دايمًا في كل غرفة. المزارع الجديد يخزن ببلاش أول شهر.'],
+occ_title:['Space over the next two weeks','المساحة في الأسبوعين الجايين'],occ_hint:['Tap a day to book it.','اضغط على اليوم لتحجزه.'],occ_used:['Pallet spaces taken, out of 20','الأماكن المشغولة من 20'],occ_full:['Nearly full','قربت تتملي'],
+dd_title:['On {d}','يوم {d}'],dd_std:['Standard: {u} of 15 taken','عادي: {u} من 15 مشغول'],dd_pri:['Priority: {u} of 5 taken','مميز: {u} من 5 مشغول'],
+new_bk:['New booking','حجز جديد'],f_farmer:['Farmer\'s name','اسم المزارع'],f_phone:['Mobile number','رقم الموبايل'],f_village:['Village','القرية'],f_crop:['Crop','المحصول'],f_room:['Room','الغرفة'],f_crates:['Crates (22.5 kg each)','عدد الصناديق (22.5 كيلو للصندوق)'],f_start:['Bringing it on','يوم التسليم'],f_days:['For how many days','لمدة كام يوم'],
+tier_std:['Standard, 8 piasters/kg a day','عادي، 8 قروش للكيلو في اليوم'],tier_pri:['Priority, 12 piasters/kg a day','مميز، 12 قرش للكيلو في اليوم'],f_free:['New farmer: first month free','مزارع جديد: أول شهر مجانًا'],f_submit:['Book it','احجز'],
+est_bill:['It will cost about','التكلفة تقريبًا'],est_line:['{kg} kg on {p} pallet(s) for {d} days.','{kg} كيلو على {p} منصة لمدة {d} يوم.'],est_free:['First 30 days free.','أول 30 يوم مجانًا.'],est_pick:['Collect by {d}.','الاستلام قبل {d}.'],
+err_req:['Please fill in the farmer\'s name, the crates and the dates.','من فضلك اكتب اسم المزارع وعدد الصناديق والتاريخ.'],err_full:['Room {r} has no {k} space left on {d}. Try another day or the other type of space.','غرفة {r} مفيهاش مساحة {k} يوم {d}. جرب يوم تاني أو النوع التاني.'],k_std:['standard','عادية'],k_pri:['priority','مميزة'],err_past:['That date has already passed.','التاريخ ده عدى خلاص.'],
+ok_booked:['Booked. Booking number {id}.','تم الحجز. رقم الحجز {id}.'],
+bk_list:['All bookings','كل الحجوزات'],search:['Search by name, village or number','ابحث بالاسم أو القرية أو الرقم'],open_f:['Current','الحالية'],all:['All','الكل'],
+s_reserved:['Booked','محجوز'],s_in:['In the room','في الغرفة'],s_out:['Collected','اتسلم'],s_cancelled:['Cancelled','ملغي'],
+th_id:['Number','الرقم'],th_farmer:['Farmer','المزارع'],th_crop:['Crop','المحصول'],th_qty:['Amount','الكمية'],th_dates:['Dates','المدة'],th_bill:['Cost (EGP)','التكلفة (جنيه)'],th_status:['Status','الحالة'],th_act:['','' ],
+a_in:['Arrived','وصل'],a_out:['Collected','استلم'],a_cancel:['Cancel','إلغاء'],a_ticket:['Message','رسالة'],
+no_bk:['No bookings found.','مفيش حجوزات.'],
+mode_shared:['Everyone who opens this page sees the same bookings, deliveries and jobs.','كل من يفتح الصفحة يرى نفس الحجوزات والتوريدات والمهام.'],mode_local:['Example bookings, saved only on this device.','حجوزات للتجربة محفوظة على هذا الجهاز فقط.'],mode_loading:['Loading…','جارٍ التحميل…'],mode_sample:['The names already here are examples.','الأسماء الموجودة أمثلة للتجربة.'],
+w_title:['Weigh the crates','وزن الصناديق'],w_kg:['Weight on the scale (kg)','الوزن على الميزان (كيلو)'],confirm:['Save','حفظ'],close:['Close','إغلاق'],copy:['Copy','نسخ'],copied:['Copied','اتنسخ'],copy_fail:['Select the text and copy it.','حدد النص وانسخه.'],
+c_title:['Collection and payment','الاستلام والدفع'],c_days:['{d} days in the room since {s}.','{d} يوم في الغرفة من {s}.'],c_due:['Amount to pay','المبلغ المطلوب'],
+tk_title:['Message for the farmer','رسالة للمزارع'],tk_hint:['Copy it and send it by SMS or WhatsApp.','انسخها وابعتها برسالة أو واتساب.'],
+tk:['Hello {f}, your space at the AfroCycle cold store in Quesna is booked.\nBooking number: {id}\n{cr} crates of {c} ({kg} kg) in room {r} at {sp} °C\nFrom {s} for {d} days, please collect by {e}.\n{tier}. {free}Cost: about EGP {b}.\nSee you soon.','أهلًا {f}، مكانك في ثلاجة أفروسايكل بقويسنا اتحجز.\nرقم الحجز: {id}\n{cr} صندوق {c} ({kg} كيلو) في غرفة {r} على {sp} درجة\nمن {s} لمدة {d} يوم، والاستلام قبل {e}.\n{tier}. {free}التكلفة: حوالي {b} جنيه.\nفي انتظارك.'],
+tk_free:['First month free. ','أول شهر مجانًا. '],
+mo_title:['How the equipment is doing','حالة المعدات'],
+mo_lead:['Readings from the rooms, the gasifier, the chillers and the solar system. Until the hub is built and the sensors are wired, these are demo values.','قراءات الغرف والمُغوِّز والمبردات والطاقة الشمسية. لحد ما المركز يتبني والحساسات تتوصل، دي قيم تجريبية.'],
+sec_rooms:['Cold rooms','غرف التبريد'],sec_thermal:['Gasifier and chillers','المُغوِّز والمبردات'],sec_power:['Solar and battery','الشمس والبطارية'],sec_safety:['Safety','الأمان'],
+ch_rooms:['Room temperatures over the last 24 hours (°C)','حرارة الغرف خلال آخر 24 ساعة (درجة)'],ch_power:['Solar power and plant use over 24 hours (kW)','الكهرباء من الشمس واستهلاك المحطة خلال 24 ساعة (كيلووات)'],ch_soc:['Battery charge over 24 hours (%)','شحن البطارية خلال 24 ساعة (٪)'],
+s_pv:['Solar','الشمس'],s_load:['Plant use','الاستهلاك'],s_soc:['Battery','البطارية'],
+th_tag:['Sensor','الحساس'],th_desc:['What it measures','بيقيس إيه'],th_val:['Now','الآن'],
+d_tt112:['Gasifier, hottest zone','المُغوِّز، أسخن منطقة'],d_tt113:['Gasifier, lower zone','المُغوِّز، المنطقة السفلى'],d_ft111:['Air going into the gasifier','الهواء الداخل للمُغوِّز'],d_lt101:['Fuel left in the day bin','الوقود الباقي في خزان اليوم'],d_tt121:['Gas pipe temperature (kept above 46 °C)','حرارة ماسورة الغاز (فوق 46 درجة)'],d_pt129:['Gas pressure to the burners','ضغط الغاز للحوارق'],d_pdt128:['How clogged the gas filter is','انسداد فلتر الغاز'],d_tk209:['Tar-water tank, how full','خزان مياه القطران، نسبة الامتلاء'],d_xv124:['Gas is going to','الغاز رايح إلى'],d_ft146:['Gas flow to the chillers','الغاز الداخل للمبردات'],d_cha:['Chiller A (main)','المبرد A (الأساسي)'],d_chb:['Chiller B (backup)','المبرد B (الاحتياطي)'],d_ft145:['Coolant flow to the rooms','تدفق السائل البارد للغرف'],d_ky904:['Cooling per unit of gas','التبريد لكل وحدة غاز'],d_ta:['Outside air','الجو بره'],
+to_burn:['the burners','الحوارق'],v_run:['Running','شغال'],v_stby:['On standby','احتياطي'],v_trip:['Stopped for safety','متوقف للأمان'],v_rest:['Starting up','بيبدأ'],duty:['on {p} % of the time','شغال {p}٪ من الوقت'],
+d_pv:['Solar panels (59 panels)','الألواح الشمسية (59 لوح)'],d_load:['Power the plant is using','الكهرباء اللي المحطة بتستهلكها'],d_soc:['Battery charge','شحن البطارية'],d_inv:['Inverters','العاكسات'],v_inv:['3 working together','3 شغالين مع بعض'],d_kva:['Inverter load (limit 11.5 kVA)','حمل العاكسات (الحد 11.5)'],d_km:['Non-essential loads','الأحمال غير الضرورية'],v_closed:['On','شغالة'],v_shed:['Switched off to save power','اتفصلت لتوفير الكهرباء'],
+gd_title:['Gas sensors','حساسات الغاز'],gd_hint:['Black mark: warning. Red mark: the plant shuts itself down.','العلامة السوداء: تحذير. العلامة الحمراء: المحطة تقفل نفسها.'],
+d_at122:['Carbon monoxide, gasifier hall','أول أكسيد الكربون، صالة المُغوِّز'],d_at201:['Ammonia, at the chillers','الأمونيا، عند المبردات'],d_at202:['Ammonia, pump room','الأمونيا، غرفة الطلمبات'],d_at203:['Carbon monoxide, chiller gas lines','أول أكسيد الكربون، خطوط غاز المبردات'],
+g_ok:['Normal','طبيعي'],g_al:['Warning','تحذير'],g_tr:['Shutdown','إيقاف'],
+e_701:['Whole plant (I-701)','المحطة كلها (I-701)'],e_702a:['Chiller A (I-702A)','المبرد A (I-702A)'],e_702b:['Chiller B (I-702B)','المبرد B (I-702B)'],e_fan:['Ammonia extract fan','شفاط الأمونيا'],e_estop:['Emergency buttons','أزرار الطوارئ'],e_flare:['Flare valve','صمام الشعلة'],
+v_ok:['Normal','طبيعي'],v_off:['Off','متوقف'],v_on:['Running','شغال'],v_rel:['Not pressed','مش مضغوطة'],v_press:['Button 1 pressed','الزر 1 مضغوط'],v_shut:['Closed, gas to the burners','مقفول، الغاز للحوارق'],v_flare:['Open, gas burned off safely','مفتوح، الغاز بيتحرق بأمان'],
+reset:['Reset after a safety stop','إعادة التشغيل بعد إيقاف الأمان'],reset_hint:['After a safety stop the plant stays off until someone checks the cause and presses reset. It never restarts on its own.','بعد إيقاف الأمان المحطة تفضل مقفولة لحد ما حد يشوف السبب ويضغط إعادة التشغيل. عمرها ما بتشتغل لوحدها.'],reset_blocked:['Not yet: {x} is still too high.','لسه: {x} ما زال عالي.'],reset_ok:['Done. The plant is starting up again.','تم. المحطة بتشتغل من جديد.'],reset_none:['Nothing to reset, the plant is running.','مفيش حاجة تتعمل، المحطة شغالة.'],
+sc_title:['Practice drills','تدريبات'],sc_note:['Try a fault to see what the plant does. Press the same button again to end it. Drills only change this screen, and they run faster than real life.','جرب عطل وشوف المحطة بتعمل إيه. اضغط نفس الزر تاني لإنهائه. التدريب بيغير الشاشة دي بس، وبيمشي أسرع من الحقيقة.'],
+sc_nh3:['Ammonia leak','تسريب أمونيا'],sc_co:['Carbon monoxide in the gasifier hall','أول أكسيد الكربون في صالة المُغوِّز'],sc_door:['Room 2 door left open','باب غرفة 2 مفتوح'],sc_estop:['Emergency button pressed','ضغط زر الطوارئ'],sc_over:['Too much load on the inverters','حمل زيادة على العاكسات'],
+al_title:['Alerts','التنبيهات'],al_none:['No alerts so far.','مفيش تنبيهات لحد دلوقتي.'],ack:['OK, seen','تمام، شفته'],acked:['Seen','اتشاف'],al_active:['Ongoing','مستمر'],al_clear:['Over','انتهى'],
+p_trip:['Shutdown','إيقاف'],p_hi:['Warning','تحذير'],p_w:['Notice','ملاحظة'],
+m_nh3h:['Ammonia smell at the chillers (AT-201). The extract fan has started.','ريحة أمونيا عند المبردات (AT-201). الشفاط اشتغل.'],m_nh3hh:['Too much ammonia at the chillers. The whole plant has shut down.','الأمونيا زادت جدًا عند المبردات. المحطة كلها وقفت.'],m_nh3p:['Ammonia in the pump room (AT-202).','أمونيا في غرفة الطلمبات (AT-202).'],
+m_coh:['Carbon monoxide rising in the gasifier hall (AT-122). Open the doors and check the gasifier.','أول أكسيد الكربون بيزيد في صالة المُغوِّز (AT-122). افتح الأبواب وافحص المُغوِّز.'],m_cohh:['Too much carbon monoxide in the gasifier hall. The whole plant has shut down.','أول أكسيد الكربون زاد جدًا في صالة المُغوِّز. المحطة كلها وقفت.'],
+m_door:['The room {n} door has been open too long.','باب غرفة {n} مفتوح بقاله كتير.'],m_temp:['Room {n} is more than 2 °C too warm.','غرفة {n} أدفأ من المطلوب بأكتر من درجتين.'],m_estop:['Someone pressed emergency button 1. The whole plant has shut down.','حد ضغط زر الطوارئ 1. المحطة كلها وقفت.'],m_shed:['The inverters were overloaded, so the non-essential loads were switched off.','العاكسات اتحملت زيادة، فالأحمال غير الضرورية اتفصلت.'],m_soc:['The battery is below 25 %.','البطارية أقل من 25٪.'],m_trip:['The plant is stopped for safety. Reset it once the cause is fixed.','المحطة متوقفة للأمان. شغلها تاني بعد إصلاح السبب.'],
+in_title:['Straw and stalks','القش والحطب'],
+in_lead_m:['There are about {t} tonnes of straw and stalks in the store, enough to keep the cold rooms running for about {n} months. Every load is weighed when it arrives and written down here.','في المخزن حوالي {t} طن قش وحطب، يكفوا تشغيل الثلاجة حوالي {n} شهور. كل حمولة بتتوزن أول ما توصل وبتتكتب هنا.'],
+in_lead_d:['There are about {t} tonnes of straw and stalks in the store, enough for about {n} days. Every load is weighed when it arrives and written down here.','في المخزن حوالي {t} طن قش وحطب، يكفوا حوالي {n} يوم. كل حمولة بتتوزن أول ما توصل وبتتكتب هنا.'],
+in_store:['The fuel store','مخزن الوقود'],bay:['Bay {n}','قسم {n}'],full:['full','مليان'],empty:['empty','فاضي'],
+in_count:['The store level is worked out from the last count and the fuel burned each day, so count the piles now and then and record it as a store count.','مستوى المخزن محسوب من آخر جرد والوقود اللي بيتحرق كل يوم، فاجرد الأكوام كل فترة وسجلها كجرد.'],
+in_new:['Record a load','تسجيل حمولة'],f_date:['Date','التاريخ'],f_type:['What was brought','النوع'],f_supplier:['Brought by','جابها مين'],f_kg:['Weight on the scale (kg)','الوزن على الميزان (كيلو)'],f_moist:['Moisture, if measured (%)','الرطوبة لو اتقاست (٪)'],f_note:['Note','ملاحظة'],f_log:['Save','حفظ'],
+in_log:['Recent loads','آخر الحمولات'],in_who:['Who brought residue since the last count','مين ورّد مخلفات من آخر جرد'],in_who_none:['Nothing brought in since the last count.','مفيش توريد من آخر جرد.'],
+ty_rice:['Rice straw','قش الأرز'],ty_maize:['Maize stalks','حطب الذرة'],ty_cotton:['Cotton stalks','حطب القطن'],ty_ewaste:['Old electronics (cooling discount)','أجهزة قديمة (خصم على التبريد)'],ty_stock:['Store count','جرد المخزن'],
+lg_rice:['rice straw','قش أرز'],lg_maize:['maize stalks','حطب ذرة'],lg_cotton:['cotton stalks','حطب قطن'],lg_ewaste:['old electronics','أجهزة قديمة'],
+log_load:['{w} brought {kg} kg of {m}.','{w} ورّد {kg} كيلو {m}.'],log_stock:['Store counted: {kg} kg.','جرد المخزن: {kg} كيلو.'],log_someone:['Someone','حد'],log_moist:['Moisture {m} %','الرطوبة {m}٪'],
+wet:['needs drying first','محتاج يتنشف الأول'],err_in:['Please fill in the date, what was brought and the weight.','من فضلك اكتب التاريخ والنوع والوزن.'],ok_in:['Saved: {kg} kg of {m}.','اتسجل: {kg} كيلو {m}.'],del:['Remove','حذف'],
+mt_title:['Jobs to do','مهام الصيانة'],mt_lead:['Regular checks for the shift team. Mark a job done and its next date moves forward.','فحوص دورية لفريق الوردية. لما تعلّم إن المهمة خلصت، ميعادها الجاي بيتحدد لوحده.'],mt_list:['Next up','الجاي'],f_by:['Your name','اسمك'],
+overdue:['{n} days late','متأخرة {n} يوم'],due_today:['Due today','النهارده'],due_in:['In {n} days','بعد {n} يوم'],every:['every {n} days','كل {n} يوم'],daily:['every day','كل يوم'],last:['last done {d}','آخر مرة {d}'],by:['by {b}','بواسطة {b}'],done_btn:['Done','خلصت'],
+mt_new:['Add a job','إضافة مهمة'],f_task:['What needs doing','المطلوب'],f_tag:['Equipment','المعدة'],f_every:['How often (days)','كل كام يوم'],f_owner:['Who does it','مين بيعملها'],f_add:['Add job','أضف'],err_mt:['Please write the job and how often.','من فضلك اكتب المهمة وكل قد إيه.'],
+foot:['AfroCycle Energy, Quesna, Monufia. This is a demo: the readings are not from real sensors yet. Prices follow our business plan.','أفروسايكل إنرجي، قويسنا، المنوفية. دي نسخة تجريبية: القراءات مش من حساسات حقيقية لسه. الأسعار حسب خطة العمل.']
+};
+const t=(k,p)=>{let s=L[k]?L[k][lang==='ar'?1:0]:k;if(p)for(const q in p)s=s.split('{'+q+'}').join(p[q]);return s};
+const nf=(n,d=0)=>Number(n).toLocaleString('en-GB',{minimumFractionDigits:d,maximumFractionDigits:d});
+
+const pad2=n=>String(n).padStart(2,'0');
+const iso=d=>d.getFullYear()+'-'+pad2(d.getMonth()+1)+'-'+pad2(d.getDate());
+const parse=s=>{const a=String(s).split('-').map(Number);return new Date(a[0],a[1]-1,a[2])};
+const addDays=(s,n)=>{const d=parse(s);d.setDate(d.getDate()+n);return iso(d)};
+const diff=(a,b)=>Math.round((parse(b)-parse(a))/864e5);
+const today=()=>iso(new Date());
+const dl=s=>parse(s).toLocaleDateString(lang==='ar'?'ar-EG-u-nu-latn':'en-GB',{day:'numeric',month:'short'});
+const wd=s=>parse(s).toLocaleDateString(lang==='ar'?'ar-EG':'en-GB',{weekday:'short'});
+const hm=ms=>{const d=new Date(ms);return pad2(d.getHours())+':'+pad2(d.getMinutes())};
+
+const ROOMS=[
+ {id:'CR-601',n:1,sp:13,rh:90,k:'41',c:'var(--r1)',crops:['tomato','mango']},
+ {id:'CR-602',n:2,sp:8,rh:95,k:'42',c:'var(--r2)',crops:['potato','pepper']},
+ {id:'CR-603',n:3,sp:5,rh:90,k:'43',c:'var(--r3)',crops:['orange','mandarin']},
+ {id:'CR-604',n:4,sp:2,rh:70,k:'44',c:'var(--r4)',crops:['onion','garlic']}];
+const CROP_ROOM={};ROOMS.forEach((r,i)=>r.crops.forEach(c=>CROP_ROOM[c]=i));
+const PAL=20,PRI=5,CRATE=22.5,PERPAL=28,RATE={std:0.08,pri:0.12};
+
+/* ---------- simulation (pilot values, not plant data) ---------- */
+const MT=[14,15,17.5,21,25,27.5,28.5,28.5,26.5,23.5,19.5,15.5];
+function base(ms){
+ const d=new Date(ms),h=d.getHours()+d.getMinutes()/60+d.getSeconds()/3600;
+ const doy=(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())-Date.UTC(d.getFullYear(),0,0))/864e5;
+ const Ta=MT[d.getMonth()]+6*Math.sin(2*Math.PI*(h-9)/24);
+ const handling=(h>=8&&h<12)?1.2*Math.sin(Math.PI*(h-8)/4):0;
+ const Q=6+0.25*(Ta-10)+handling;
+ const cap=13.3-0.3*Math.max(0,Ta-35);
+ const nB=Q>cap?2:1;
+ const duty=Math.min(1,Q/(cap*nB));
+ const gas=duty*25.8*nB;
+ const season=Math.sin(2*Math.PI*(doy-80)/365);
+ const dayLen=12+1.9*season,dst=(d.getMonth()>=4&&d.getMonth()<=9)?1:0,sr=11.9+dst-dayLen/2;
+ const pmax=21+3*season;
+ let pv=0;if(h>sr&&h<sr+dayLen)pv=pmax*Math.pow(Math.sin(Math.PI*(h-sr)/dayLen),1.25)*(0.96+0.04*Math.sin(ms/7e5));
+ const gload=Math.min(1,gas*1.04/55.5);
+ const load=2.0+0.17*Q+((h>=7&&h<18)?0.7:0)+gload*0.6;
+ return {h,Ta,Q,cap,nB,duty,gas,gue:Q/gas,fuel:Q/1.07,gload,pv,load};
+}
+function roomT(r,ms){const d=new Date(ms),h=d.getHours()+d.getMinutes()/60;let v=r.sp+0.3*Math.sin(2*Math.PI*ms/5.7e6+r.n)+0.12*Math.sin(ms/2.1e5+r.n*1.7);for(const o of [8.3+r.n*0.3,15.8+r.n*0.25]){const x=h-o;if(x>0&&x<1.5)v+=1.3*Math.exp(-x*3)}return v}
+const roomRH=(r,ms)=>r.rh+1.6*Math.sin(ms/4.1e5+r.n);
+let socC={key:-1};
+function socSeries(now){
+ const step=6e5,end=Math.floor(now/step)*step;if(socC.key===end)return socC;
+ let soc=0.6,cool=0,fuel=0,gas=0,pvE=0;const pts=[],start=end-4*864e5,mid=parse(today()).getTime();
+ for(let m=start;m<=end;m+=step){const b=base(m),net=b.pv-b.load;soc+=(net>0?net*0.95:net/0.95)*(step/3.6e6)/71.7;soc=Math.min(1,Math.max(0.1,soc));
+  if(m>end-864e5)pts.push({m,soc:soc*100,pv:b.pv,load:b.load});
+  if(m>=mid){cool+=b.Q/6;fuel+=b.fuel/6;gas+=b.gas/6;pvE+=b.pv/6}}
+ socC={key:end,pts,soc:soc*100,cool,fuel,gas,pvE};return socC;
+}
+const dayFuelC={};
+function dayFuel(s){if(dayFuelC[s]==null){let f=0;const m0=parse(s).getTime();for(let h=0;h<24;h++)f+=base(m0+h*3.6e6+1.8e6).fuel;dayFuelC[s]=f}return dayFuelC[s]}
+
+const S={trip:false,trippedAt:0,restartUntil:0,init:[],fan:false,sc:{},alarms:[]};
+let V=null;
+function lvl(k,b,rate,cap,now){const s=S.sc[k];if(!s)return b;if(s.on)return Math.min(cap,b+rate*(now-s.t0)/1000);const pk=Math.min(cap,b+rate*(s.t1-s.t0)/1000);return b+Math.max(0,pk-b)*Math.exp(-(now-s.t1)/12000)}
+function live(now){
+ const b=base(now),ss=socSeries(now),v={...b,soc:ss.soc};
+ v.at201=lvl('nh3',1.5+0.5*Math.sin(now/9e4),4.5,190,now);
+ v.at202=lvl('nh3',1+0.4*Math.sin(now/8e4),0.9,45,now);
+ v.at122=lvl('co',4+2*Math.sin(now/7e4),3,130,now);
+ v.at203=1.2+0.6*Math.sin(now/5e4);
+ const tr=S.trip,rest=!tr&&now<S.restartUntil,off=tr||rest;v.tr=tr;v.rest=rest;
+ const n112=955+25*Math.sin(now/4.3e4)+12*Math.sin(now/9e3)+40*b.gload,n113=770+15*Math.sin(now/5.1e4);
+ if(tr){const x=(now-S.trippedAt)/1000;v.tt112=200+(n112-200)*Math.exp(-x/900);v.tt113=150+(n113-150)*Math.exp(-x/900)}
+ else if(rest){const p=1-(S.restartUntil-now)/25000;v.tt112=420+(n112-420)*p;v.tt113=300+(n113-300)*p}
+ else{v.tt112=n112;v.tt113=n113}
+ v.ft111=off?0:36*b.gload+0.4*Math.sin(now/3e4);
+ v.cool=off?0:b.Q;v.gasNow=off?0:b.gas;v.ft146=v.gasNow/1.39;
+ v.cha=tr?'trip':rest?'rest':'run';v.chb=tr?'trip':rest?'rest':(b.nB>1?'run':'stby');
+ v.ft145=off?0:(b.nB>1?5.2:2.6);
+ v.tt121=off?Math.max(30,55-(now-S.trippedAt)/60000):55+0.6*Math.sin(now/3.3e4);
+ v.pt129=off?0.1:2.5+0.08*Math.sin(now/2e4);
+ v.pdt128=0.72+0.05*Math.sin(now/8e5);
+ const hr=((b.h-7)+24)%24;v.lt101=88-hr*1.35;
+ v.rooms=ROOMS.map(r=>{let T=roomT(r,now),open=false;
+  if(r.n===2&&S.sc.door){const s=S.sc.door;if(s.on){open=true;T+=Math.min(6,0.08*(now-s.t0)/1000)}else{const pk=Math.min(6,0.08*(s.t1-s.t0)/1000);T+=pk*Math.exp(-(now-s.t1)/20000)}}
+  if(tr)T+=Math.min(4,(now-S.trippedAt)/3.6e6*0.6);
+  const valve=off?0:Math.max(5,Math.min(100,45+(T-r.sp)*40+10*Math.sin(now/6e4+r.n)));
+  return {...r,T,rh:roomRH(r,now),open,valve}});
+ v.pv=b.pv;v.load=b.load-(off?b.gload*0.6+0.5:0);
+ let kva=v.load*1.05/0.95;if(S.sc.over&&S.sc.over.on)kva+=8.2;v.shed=kva>11.5;v.kva=v.shed?kva-2.6:kva;
+ v.estop=!!(S.sc.estop&&S.sc.estop.on);
+ v.today=ss;return v;
+}
+function cond(id,on,tag,prio,msg,p){const a=S.alarms.find(x=>x.id===id&&x.active);if(on&&!a)S.alarms.unshift({id,tag,prio,msg,p:p||{},t:Date.now(),active:true,ack:false});else if(!on&&a){a.active=false;a.tc=Date.now()}if(S.alarms.length>60)S.alarms.length=60}
+function evaluate(v,now){
+ const init=[];if(v.at201>=150)init.push('ASHH-201');if(v.at202>=150)init.push('ASHH-202');if(v.at122>=100)init.push('ASHH-122');if(v.at203>=100)init.push('ASHH-203');if(v.estop)init.push('HS-601');
+ S.init=init;
+ if(init.length&&!S.trip){S.trip=true;S.trippedAt=now;S.restartUntil=0;v.tr=true}
+ S.fan=v.at201>=25||v.at202>=25||(S.fan&&(v.at201>10||v.at202>10));v.fan=S.fan;
+ cond('nh3h',v.at201>=25,'AT-201','hi','m_nh3h');cond('nh3hh',v.at201>=150,'ASHH-201','trip','m_nh3hh');cond('nh3p',v.at202>=25,'AT-202','hi','m_nh3p');
+ cond('coh',v.at122>=35,'AT-122','hi','m_coh');cond('cohh',v.at122>=100,'ASHH-122','trip','m_cohh');
+ cond('estop',v.estop,'HS-601','trip','m_estop');cond('trip',S.trip,'I-701','trip','m_trip');
+ v.rooms.forEach(r=>cond('t'+r.n,r.T>r.sp+2,'TT-'+r.k+'1','hi','m_temp',{n:r.n}));
+ cond('door2',!!(S.sc.door&&S.sc.door.on&&now-S.sc.door.t0>20000),'ZS-421','w','m_door',{n:2});
+ cond('shed',v.shed,'KM-807D','w','m_shed');cond('soc',v.soc<25,'BT-804','w','m_soc');
+}
+
+/* ---------- records: shared db when available, else this browser ---------- */
+const COLL=['bookings','intake','maint'];
+const store={bookings:[],intake:[],maint:[]};
+let mode='loading',db=null;
+function sample(){
+ const T=today(),A=n=>addDays(T,n),now=new Date().toISOString();
+ const bk=(id,f,vil,crop,cr,s,d,tier,free,st,inKg,inD,outD)=>({id,farmer:f,phone:'',village:vil,crop,room:CROP_ROOM[crop],crates:cr,start:s,days:d,tier,free,status:st,inKg:inKg||0,inDate:inD||'',outDate:outD||'',created:now,sample:true});
+ const mt=(id,task,tag,every,last,owner)=>({id,task,tag,every,last:A(last),owner,by:'',sample:true});
+ return {
+  bookings:[
+   bk('B-240101','Mahmoud Abdelaziz','Quesna','tomato',84,A(-12),25,'std',false,'in',1878,A(-12)),
+   bk('B-240102','Fatma El-Sayed','Shubra Bakhoum','potato',168,A(-20),60,'std',true,'in',3762,A(-20)),
+   bk('B-240103','Ahmed Shaaban','Meet Berra','orange',140,A(-6),45,'pri',false,'in',3140,A(-6)),
+   bk('B-240104','Hoda Ibrahim','Quesna','onion',224,A(-30),90,'std',false,'in',5020,A(-30)),
+   bk('B-240105','Hoda Ibrahim','Quesna','garlic',50,A(-21),21,'std',false,'in',1110,A(-21)),
+   bk('B-240106','Saeed Mostafa','Begirm','tomato',56,T,14,'pri',false,'reserved'),
+   bk('B-240107','Mona Fathy','Shubra Bakhoum','pepper',40,A(2),10,'std',true,'reserved'),
+   bk('B-240108','Khaled Ramadan','Meet Berra','mandarin',112,A(5),30,'std',false,'reserved'),
+   bk('B-240109','Abeer Hassan','Quesna','tomato',60,A(-15),21,'std',false,'out',1342,A(-15),A(-1))],
+  intake:[
+   {id:'R-1',date:A(-40),type:'stock',sup:'',kg:21500,moist:0,note:'Counted after the cotton season started',sample:true},
+   {id:'R-2',date:A(-35),type:'cotton',sup:'Quesna cotton gin',kg:4200,moist:12,note:'',sample:true},
+   {id:'R-3',date:A(-28),type:'rice',sup:'Mahmoud Abdelaziz',kg:3100,moist:14,note:'',sample:true},
+   {id:'R-4',date:A(-21),type:'maize',sup:'Ahmed Shaaban',kg:2600,moist:16,note:'',sample:true},
+   {id:'R-5',date:A(-14),type:'rice',sup:'Saeed Mostafa',kg:3800,moist:22,note:'Spread out in bay 4 to dry',sample:true},
+   {id:'R-6',date:A(-7),type:'cotton',sup:'Quesna cotton gin',kg:5000,moist:11,note:'',sample:true},
+   {id:'R-7',date:A(-2),type:'ewaste',sup:'Fatma El-Sayed',kg:38,moist:0,note:'An old fridge and two phones',sample:true}],
+  maint:[
+   mt('M-1','Check the fuel bin, the char bin and the gas bottles','BN-106',1,-1,'Shift team'),
+   mt('M-2','Read the fuel store temperature probes (watch for heating)','SL-101',1,0,'Shift team'),
+   mt('M-3','Get the tar-water tank emptied','TK-209',6,-5,'Waste contractor'),
+   mt('M-4','Change the sawdust and charcoal in the gas filter','F-210',30,-26,'Technician'),
+   mt('M-5','Wash the dust off the solar panels','PV-801',14,-16,'Shift team'),
+   mt('M-6','Test the gas alarms with test gas','AT-122 to 203',30,-12,'Technician'),
+   mt('M-7','Check the battery and tighten its cables','BT-804',30,-30,'Technician'),
+   mt('M-8','Clean the cooler coils in the four rooms','AC-601 to 604',90,-40,'Technician'),
+   mt('M-9','Test every emergency button and safety stop','ESD-701',365,-60,'Technician'),
+   mt('M-10','Yearly chiller service','CH-501A/B',365,-60,'Gas Chill')]
+ };
+}
+function loadLocal(){if(mode==='shared')return;mode='local';let s=null;try{s=JSON.parse(localStorage.getItem('ace-data2')||'null')}catch(e){}const d=s||sample();COLL.forEach(c=>store[c]=Array.isArray(d[c])?d[c]:[]);renderAll()}
+function saveLocal(){try{localStorage.setItem('ace-data2',JSON.stringify(store))}catch(e){}}
+async function put(c,o){if(mode==='shared'){try{await db.collection(c).doc(o.id).set(o)}catch(e){toast('Could not save: '+(e&&e.message||e))}}else{const i=store[c].findIndex(x=>x.id===o.id);if(i>=0)store[c][i]=o;else store[c].push(o);saveLocal();renderAll()}}
+async function drop(c,id){if(mode==='shared'){try{await db.collection(c).doc(id).delete()}catch(e){toast('Could not remove it')}}else{store[c]=store[c].filter(x=>x.id!==id);saveLocal();renderAll()}}
+function connect(){
+ if(!window.claude||!window.claude.use){loadLocal();return}
+ const timer=setTimeout(()=>{if(mode==='loading')loadLocal()},10000);
+ window.claude.use('db').then(d=>{
+  if(!d){clearTimeout(timer);loadLocal();return}
+  db=d;
+  COLL.forEach(c=>{try{db.collection(c).onSnapshot(snap=>{clearTimeout(timer);mode='shared';store[c]=snap.docs.map(x=>({...x.data(),id:x.id}));renderAll()},()=>{clearTimeout(timer);if(mode==='loading')loadLocal()})}catch(e){clearTimeout(timer);loadLocal()}});
+ }).catch(()=>{clearTimeout(timer);loadLocal()});
+}
+const newId=p=>p+'-'+String(Date.now()).slice(-6)+Math.floor(Math.random()*10);
+
+/* ---------- booking logic ---------- */
+const bkKg=b=>b.inKg||b.crates*CRATE;
+const bkPal=b=>Math.ceil(b.crates/PERPAL);
+const bkEnd=b=>b.status==='out'&&b.outDate?b.outDate:addDays(b.start,b.days);
+const active=b=>b.status==='reserved'||b.status==='in';
+function used(room,day,ex){let a=0,p=0;for(const b of store.bookings){if(b.id===ex||b.room!==room||!active(b))continue;if(b.start<=day&&day<bkEnd(b)){a+=bkPal(b);if(b.tier==='pri')p+=bkPal(b)}}return {a,p,s:a-p}}
+function billOf(b){const kg=bkKg(b);let days=b.days;if(b.status==='out'&&b.inDate&&b.outDate)days=Math.max(1,diff(b.inDate,b.outDate));const bd=b.free?Math.max(0,days-30):days;return kg*bd*RATE[b.tier]}
+function check(room,start,days,pal,tier,ex){for(let i=0;i<days;i++){const d=addDays(start,i),u=used(room,d,ex);if(u.a+pal>PAL)return d;if(tier==='pri'){if(u.p+pal>PRI&&u.a+pal>PAL)return d}else if(u.s+pal>PAL-PRI)return d}return null}
+
+/* ---------- UI helpers ---------- */
+function setH(el,h){if(el&&el._h!==h){el.innerHTML=h;el._h=h}}
+let toastT;function toast(m){const e=$('#toast');e.textContent=m;e.hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>e.hidden=true,4200)}
+function openDlg(html,bind){const b=$('#dlgBox');b.innerHTML=html;$('#dlg').hidden=false;bind&&bind(b);const f=b.querySelector('input,button');f&&f.focus()}
+function closeDlg(){$('#dlg').hidden=true}
+$('#dlg').addEventListener('click',e=>{if(e.target.id==='dlg')closeDlg()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#dlg').hidden)closeDlg()});
+
+function applyLang(){
+ document.documentElement.lang=lang;document.documentElement.dir=lang==='ar'?'rtl':'ltr';
+ $$('[data-i]').forEach(e=>e.textContent=t(e.dataset.i));
+ $$('[data-ip]').forEach(e=>e.placeholder=t(e.dataset.ip));
+ $('#langBtn').textContent=lang==='ar'?'English':'عربي';
+ fillSelects();renderAll();drawCharts();drawStore();
+}
+$('#langBtn').addEventListener('click',()=>{lang=lang==='ar'?'en':'ar';try{localStorage.setItem('ace-lang',lang)}catch(e){}applyLang()});
+
+function fillSelects(){
+ const cs=$('#bCrop'),cv=cs.value||'tomato';cs.innerHTML=Object.keys(CROP_ROOM).map(c=>`<option value="${c}">${esc(t(c))}</option>`).join('');cs.value=cv;
+ const rs=$('#bRoom'),rv=rs.value||'0';rs.innerHTML=ROOMS.map((r,i)=>`<option value="${i}">${esc(t('room'))} ${r.n}, ${r.sp} °C</option>`).join('');rs.value=rv;
+ const fs=$('#bkFilter'),fv=fs.value||'open';fs.innerHTML=`<option value="open">${esc(t('open_f'))}</option><option value="all">${esc(t('all'))}</option>`+['reserved','in','out','cancelled'].map(s=>`<option value="${s}">${esc(t('s_'+s))}</option>`).join('');fs.value=fv;
+ const ts=$('#iType'),tv=ts.value||'rice';ts.innerHTML=['rice','maize','cotton','ewaste','stock'].map(s=>`<option value="${s}">${esc(t('ty_'+s))}</option>`).join('');ts.value=tv;
+}
+
+/* ---------- views ---------- */
+const VIEWS=['overview','bookings','monitor','intake','maintenance'];
+let view='overview';
+function route(){const h=location.hash.slice(1);view=VIEWS.includes(h)?h:'overview';VIEWS.forEach(v=>$('#v-'+v).hidden=v!==view);$$('#nav a').forEach(a=>{if(a.dataset.v===view)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});renderAll();requestAnimationFrame(()=>{drawMimic();drawCharts();drawStore()})}
+window.addEventListener('hashchange',route);
+
+function renderAll(){
+ if(!V)return;
+ renderHeader();
+ if(view==='overview')renderOverview();
+ if(view==='bookings')renderBookings();
+ if(view==='monitor')renderMonitor();
+ if(view==='intake')renderIntake();
+ if(view==='maintenance')renderMaint();
+}
+function renderHeader(){
+ $('#clock').textContent=hm(Date.now());
+ const c=$('#esdChip');c.classList.toggle('bad',S.trip);c.querySelector('span').textContent=t(S.trip?'esd_trip':'esd_ok');
+}
+const storedKg=()=>store.bookings.filter(b=>b.status==='in').reduce((a,b)=>a+bkKg(b),0);
+function roomCard(r,detail){
+ const al=r.T>r.sp+2,u=used(r.n-1,today()).a;
+ return `<div class="room${al?' alarm':''}" style="--rc:${r.c}"><div class="hd"><b>${esc(t('room'))} ${r.n}</b>${r.open?`<span class="pill w">${esc(t('door_open'))}</span>`:al?`<span class="pill b">${esc(t('warm'))}</span>`:''}</div>
+ <div class="small mute">${r.crops.map((c,i)=>esc(i&&lang!=='ar'?t(c).toLowerCase():t(c))).join(lang==='ar'?' و':' and ')}</div>
+ <div class="t">${nf(r.T,1)} °C</div>
+ <div class="small">${esc(t('should',{sp:r.sp}))}, ${esc(t('rh',{h:nf(r.rh)}))}</div>
+ ${detail?`<div class="small mute">${esc(t('sensor',{k:r.k,v:nf(r.valve)}))}</div>`:''}
+ <div class="bar"><span style="width:${Math.min(100,u/PAL*100)}%"></span></div><div class="small mute">${esc(t('pal_today',{u}))}</div></div>`;
+}
+function alarmList(max){
+ if(!S.alarms.length)return `<p class="mute">${esc(t('al_none'))}</p>`;
+ return `<div class="scroll"><table class="stack"><tbody>`+S.alarms.slice(0,max).map((a,i)=>`<tr><td class="nw"><span>${hm(a.t)}</span></td><td><span>${esc(t(a.msg,a.p))}</span></td><td class="nw"><span><span class="pill ${a.prio==='trip'?'b':a.prio==='hi'?'w':'n'}">${esc(t(a.prio==='trip'?'p_trip':a.prio==='hi'?'p_hi':'p_w'))}</span> <span class="small ${a.active?'':'mute'}">${esc(t(a.active?'al_active':'al_clear'))}</span></span></td><td>${a.ack?`<span class="small mute">${esc(t('acked'))}</span>`:`<button class="btn sm ghost" type="button" data-ack="${i}">${esc(t('ack'))}</button>`}</td></tr>`).join('')+`</tbody></table></div>`;
+}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-ack]');if(b){const a=S.alarms[+b.dataset.ack];if(a)a.ack=true;renderAll()}});
+
+function renderOverview(){
+ const v=V,warm=v.rooms.filter(r=>r.T>r.sp+2);
+ let h;
+ if(v.tr)h=t('sum_trip');else if(v.rest)h=t('sum_rest');else if(warm.length)h=t('sum_off',{r:warm.map(r=>t('room')+' '+r.n).join(lang==='ar'?' و':' and ')});else h=t('sum_ok');
+ $('#ovTitle').textContent=h;
+ let s;
+ if(v.tr)s=t('lead_trip');else if(v.rest)s=t('lead_rest');
+ else s=t(v.chb==='run'?'lead_two':'lead_one',{q:nf(v.cool,1)})+(v.pv>0.2?t('lead_sun',{p:nf(v.pv,1),s:nf(v.soc)}):t('lead_night',{s:nf(v.soc)}));
+ $('#ovSum').textContent=s;
+ setH($('#ovRooms'),v.rooms.map(r=>roomCard(r,false)).join(''));
+ const T=today(),drops=store.bookings.filter(b=>b.status==='reserved'&&b.start===T),picks=store.bookings.filter(b=>b.status==='in'&&addDays(b.start,b.days)<=T);
+ const li=(b,k)=>`<tr><td><span class="pill ${k==='arrive'?'':'w'}">${esc(t(k))}</span></td><td><span><b>${esc(b.farmer)}</b>${b.village?`<br><span class="small mute">${esc(b.village)}</span>`:''}</span></td><td><span>${nf(b.crates)} ${lang==='ar'?'صندوق':'crates of'} ${esc(cropLow(b.crop))}, ${esc(t('room'))} ${ROOMS[b.room].n}</span></td></tr>`;
+ setH($('#ovToday'),`<p>${esc(t('today_stock',{t:nf(storedKg()/1000,1)}))}</p>`+(drops.length+picks.length?`<div class="scroll"><table class="stack"><tbody>${drops.map(b=>li(b,'arrive')).join('')}${picks.map(b=>li(b,'collect')).join('')}</tbody></table></div>`:`<p class="mute">${esc(t('today_none'))}</p>`));
+ setH($('#ovAlarms'),alarmList(6));
+ setH($('#mimicLegend'),[['var(--mat)','lg_res'],['var(--gas)','lg_gas'],['var(--gly)','lg_gly'],['var(--pow)','lg_pow']].map(x=>`<span><b style="background:${x[0]}"></b>${esc(t(x[1]))}</span>`).join('')+`<span>${esc(t('lg_idle'))}</span>`);
+ drawMimic();
+}
+
+/* ---------- process mimic ---------- */
+function drawMimic(){
+ const s=$('#mimic');if(!s||view!=='overview'||!V)return;const W=s.clientWidth,H=s.clientHeight;if(!W)return;
+ const v=V,nar=W<640,tr=v.tr,off=tr||v.rest;
+ let P=[],Q=[],pw,sh;
+ if(!nar){const pad=Math.max(10,W*0.02),st=(W-2*pad)/6;pw=Math.min(124,st-30);sh=58;for(let i=0;i<6;i++)P.push({x:pad+st*(i+.5),y:H*0.29});const st2=(W-2*pad)/4;for(let i=0;i<4;i++)Q.push({x:pad+st2*(i+.5),y:H*0.79})}
+ else{const pad=10,st=(W-2*pad)/3;pw=Math.min(104,st-34);sh=50;const y1=H*0.15,y2=H*0.46;[[0,y1],[1,y1],[2,y1],[2,y2],[1,y2],[0,y2]].forEach(a=>P.push({x:pad+st*(a[0]+.5),y:a[1]}));const st2=(W-2*pad)/4;for(let i=0;i<4;i++)Q.push({x:pad+st2*(i+.5),y:H*0.8})}
+ const qw=Math.min(pw,(W/4)-34);
+ let g=`<defs>${['mat','gas','gly','pow'].map(c=>`<marker id="ar-${c}" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="var(--${c})"/></marker>`).join('')}</defs>`;
+ const line=(d,c,run)=>`<path d="${d}" class="flow ${run?'run':'idle'}" stroke="var(--${c})" marker-end="url(#ar-${c})"/>`;
+ const hz=(a,b,c,run,w)=>{const dir=b.x>a.x?1:-1;return line(`M${a.x+dir*(w/2+6)} ${a.y}H${b.x-dir*(w/2+10)}`,c,run)};
+ const mat=!tr,gasRun=!off&&v.gasNow>0,gly=!off;
+ g+=hz(P[0],P[1],'mat',mat,pw)+hz(P[1],P[2],'mat',mat,pw);
+ if(!nar)g+=hz(P[2],P[3],'gas',gasRun,pw);else g+=line(`M${P[2].x+pw/2+6} ${P[2].y}H${W-6}V${P[3].y}H${P[3].x+pw/2+10}`,'gas',gasRun);
+ g+=hz(P[3],P[4],'gas',gasRun,pw)+hz(P[4],P[5],'gly',gly,pw);
+ g+=hz(Q[0],Q[1],'pow',v.pv>0.2,qw)+hz(Q[1],Q[2],'pow',true,qw)+hz(Q[2],Q[3],'pow',true,qw);
+ const lab=(p,name,tag,val,h,bad)=>`<text class="st-name" x="${p.x}" y="${p.y-h/2-10}" text-anchor="middle">${esc(name)}</text><text class="st-tag" x="${p.x}" y="${p.y+h/2+17}" text-anchor="middle">${esc(tag)}</text><text class="st-val" x="${p.x}" y="${p.y+h/2+35}" text-anchor="middle"${bad?' style="fill:var(--bad)"':''}>${esc(val)}</text>`;
+ const w=pw,h=sh;
+ // 0 store: pile under a roof
+ let p=P[0];g+=`<path d="M${p.x-w/2} ${p.y-h/2+6}L${p.x} ${p.y-h/2-4}L${p.x+w/2} ${p.y-h/2+6}" fill="none" stroke="var(--mute)" stroke-width="2"/><path d="M${p.x-w/2+4} ${p.y+h/2}Q${p.x-w/4} ${p.y-h/4} ${p.x} ${p.y-h/5}Q${p.x+w/4} ${p.y-h/4} ${p.x+w/2-4} ${p.y+h/2}Z" fill="var(--mat)" opacity=".85"/><line x1="${p.x-w/2}" x2="${p.x+w/2}" y1="${p.y+h/2}" y2="${p.y+h/2}" stroke="var(--ink)" stroke-width="2"/>`;
+ g+=lab(p,t('st_store'),'SL-101',nf(stockKg()/1000,1)+' t',h);
+ // 1 torrefier: jacketed screw drum
+ p=P[1];g+=`<rect x="${p.x-w/2}" y="${p.y-h/4}" width="${w}" height="${h/2}" rx="${h/4}" fill="var(--pale)" stroke="var(--mat)" stroke-width="2"/>${[0.25,0.5,0.75].map(f=>`<line x1="${p.x-w/2+w*f}" x2="${p.x-w/2+w*f}" y1="${p.y-h/4+3}" y2="${p.y+h/4-3}" stroke="var(--mat)" stroke-width="1.5"/>`).join('')}`;
+ g+=lab(p,t('st_torr'),'TR-104',tr?t('idle'):'260 °C',h);
+ // 2 gasifier: tall vessel with flame
+ p=P[2];const gw=Math.max(26,w*0.42);g+=`<path d="M${p.x-gw/2} ${p.y-h/2-2}H${p.x+gw/2}V${p.y+h/2-12}L${p.x+gw/4} ${p.y+h/2}H${p.x-gw/4}L${p.x-gw/2} ${p.y+h/2-12}Z" fill="var(--surf)" stroke="var(--ink)" stroke-width="2"/><ellipse cx="${p.x}" cy="${p.y+6}" rx="${gw/2-6}" ry="${h/4}" fill="var(--gas)" opacity="${off?0.12:0.35+0.5*v.gload}"/>`;
+ g+=lab(p,t('st_gas'),'GS-201, TT-112',nf(v.tt112)+' °C',h,tr);
+ // 3 gas cleaning: cooler with fan + knock-out drum
+ p=P[3];g+=`<rect x="${p.x-w/2}" y="${p.y-h/4}" width="${w*0.55}" height="${h/2}" rx="4" fill="var(--surf)" stroke="var(--ink)" stroke-width="2"/><circle cx="${p.x-w/2+w*0.275}" cy="${p.y}" r="${Math.min(h/4-4,w*0.2)}" fill="none" stroke="var(--gly)" stroke-width="2"/><rect x="${p.x+w*0.12}" y="${p.y-h/2}" width="${w*0.24}" height="${h}" rx="${w*0.1}" fill="var(--surf)" stroke="var(--ink)" stroke-width="2"/>`;
+ g+=lab(p,t('st_clean'),'GC-207 to B-211',off?(tr?t('to_flare'):t('idle')):nf(v.pt129,1)+' kPa',h,tr);
+ // 4 chillers A and B
+ p=P[4];const cw=w/2-4;[['A',v.cha,-1],['B',v.chb,1]].forEach(c=>{const x=p.x+(c[2]<0?-cw-3:3),fill=c[1]==='run'?'var(--pale)':c[1]==='trip'?'var(--badbg)':'var(--surf)',st=c[1]==='trip'?'var(--bad)':c[1]==='run'?'var(--g)':'var(--mute)';g+=`<rect x="${x}" y="${p.y-h/2+6}" width="${cw}" height="${h-6}" rx="4" fill="${fill}" stroke="${st}" stroke-width="2"/><circle cx="${x+cw/2}" cy="${p.y-h/2+6}" r="${Math.min(10,cw/3)}" fill="var(--bg)" stroke="${st}" stroke-width="2"/><text x="${x+cw/2}" y="${p.y+h/2-8}" text-anchor="middle" class="st-tag" style="font-weight:700;fill:${st}">${c[0]}</text>`});
+ g+=lab(p,t('st_chill'),'CH-501A/B',off?(tr?t('tripped'):t('idle')):nf(v.cool,1)+' kW',h,tr);
+ // 5 rooms 2x2
+ p=P[5];const rw=w/2-3,rh=h/2-3;v.rooms.forEach((r,i)=>{const x=p.x-w/2+(i%2)*(rw+6),y=p.y-h/2+Math.floor(i/2)*(rh+6),al=r.T>r.sp+2;g+=`<rect x="${x}" y="${y}" width="${rw}" height="${rh}" rx="4" fill="var(--bg)" stroke="${al?'var(--bad)':r.c}" stroke-width="2"/><text x="${x+rw/2}" y="${y+rh/2+5}" text-anchor="middle" style="font-size:13px;font-weight:700${al?';fill:var(--bad)':''}">${nf(r.T,1)}</text>`});
+ g+=lab(p,t('st_rooms'),'CR-601..604','°C',h);
+ // power row
+ const qh=46;p=Q[0];g+=`<path d="M${p.x-qw/2} ${p.y+qh/3}L${p.x-qw/3} ${p.y-qh/3}H${p.x+qw/2}L${p.x+qw/3} ${p.y+qh/3}Z" fill="var(--pow)" opacity=".28" stroke="var(--pow)" stroke-width="2"/><path d="M${p.x-qw/12} ${p.y-qh/3}L${p.x-qw/4} ${p.y+qh/3}M${p.x+qw/6} ${p.y-qh/3}L${p.x} ${p.y+qh/3}M${p.x-qw*0.41} ${p.y}H${p.x+qw*0.42}" stroke="var(--pow)" stroke-width="1.2"/>`;
+ g+=lab(p,t('st_pv'),'32.5 kWp',nf(v.pv,1)+' kW',qh);
+ p=Q[1];const bw=Math.min(qw*0.7,70),bh=qh*0.7;g+=`<rect x="${p.x-bw/2}" y="${p.y-bh/2}" width="${bw}" height="${bh}" rx="5" fill="var(--surf)" stroke="var(--ink)" stroke-width="2"/><rect x="${p.x+bw/2}" y="${p.y-6}" width="5" height="12" fill="var(--ink)"/><rect x="${p.x-bw/2+4}" y="${p.y-bh/2+4}" width="${Math.max(0,(bw-8)*v.soc/100)}" height="${bh-8}" rx="3" fill="${v.soc<25?'var(--bad)':'var(--g)'}"/>`;
+ g+=lab(p,t('st_bat'),nar?'71.7 kWh':'71.7 kWh LFP',nf(v.soc)+' %',qh,v.soc<25);
+ p=Q[2];const dw=Math.min(qw*0.6,56);g+=`<rect x="${p.x-dw/2}" y="${p.y-qh/2}" width="${dw}" height="${qh}" rx="3" fill="var(--surf)" stroke="var(--ink)" stroke-width="2"/><line x1="${p.x}" x2="${p.x}" y1="${p.y-qh/2+4}" y2="${p.y+qh/2-4}" stroke="var(--ink)"/>`;
+ g+=lab(p,t('st_db'),'DB-807',nf(v.load,1)+' kW',qh);
+ p=Q[3];g+=`<rect x="${p.x-dw/2}" y="${p.y-qh/2}" width="${dw}" height="${qh}" rx="3" fill="var(--surf)" stroke="var(--ink)" stroke-width="2"/><rect x="${p.x-dw/2+6}" y="${p.y-qh/2+6}" width="${dw-12}" height="${qh/2-4}" rx="2" fill="var(--pale)"/><circle cx="${p.x}" cy="${p.y+qh/4+2}" r="5" fill="${tr?'var(--bad)':'var(--g)'}"/>`;
+ g+=lab(p,t('st_ctl'),nar?'PLC-701':'PLC-701, ESD-701',t(tr?'tripped':'healthy'),qh,tr);
+ s.innerHTML=g;
+}
+
+/* ---------- bookings ---------- */
+let selCell=null;
+const cropLow=c=>lang==='ar'?t(c):t(c).toLowerCase();
+function renderBookings(){
+ const T=today(),nd=innerWidth<600?7:14,days=[...Array(nd)].map((_,i)=>addDays(T,i));
+ const occ=$('#occ');occ.style.gridTemplateColumns=`auto repeat(${nd},minmax(34px,1fr))`;
+ let h=`<div></div>`+days.map(d=>`<div class="dh"><b>${parse(d).getDate()}</b>${esc(wd(d))}</div>`).join('');
+ ROOMS.forEach((r,i)=>{h+=`<div class="rl" style="--rc:${r.c}"><i></i>${esc(t('room'))} ${r.n}</div>`+days.map(d=>{const u=used(i,d).a,sel=selCell===i+'|'+d;return `<button type="button" class="cell${u>=17?' full':''}${sel?' sel':''}" data-cell="${i}|${d}" aria-label="${esc(t('room'))} ${r.n}, ${d}: ${u}/20"><span style="height:${u/PAL*100}%"></span><em>${u}</em></button>`}).join('')});
+ setH(occ,h);
+ if(!$('#bStart').value)$('#bStart').value=T;
+ $('#bStart').min=T;
+ const sd=$('#bStart').value||T;
+ setH($('#dayD'),`<h3>${esc(t('dd_title',{d:dl(sd)}))}</h3>`+ROOMS.map((r,i)=>{const u=used(i,sd);return `<div class="dr"><b style="display:flex;gap:6px;align-items:center;white-space:nowrap"><i style="width:10px;height:10px;border-radius:50%;background:${r.c};display:inline-block"></i>${esc(t('room'))} ${r.n}</b><div><div class="bar"><span style="width:${Math.min(100,u.s/15*100)}%"></span></div><span class="small mute">${esc(t('dd_std',{u:u.s}))}</span></div><div><div class="bar"><span style="width:${Math.min(100,u.p/5*100)}%;background:var(--warn)"></span></div><span class="small mute">${esc(t('dd_pri',{u:u.p}))}</span></div></div>`}).join(''));
+ estimate();
+ const q=$('#bkSearch').value.trim().toLowerCase(),f=$('#bkFilter').value||'open';
+ const rows=store.bookings.filter(b=>(f==='all'||(f==='open'?active(b):b.status===f))&&(!q||[b.farmer,b.village,b.id,b.phone].join(' ').toLowerCase().includes(q))).sort((a,b)=>a.start<b.start?1:-1);
+ setH($('#bkTable'),rows.length?`<div class="scroll"><table class="stack"><thead><tr><th>${esc(t('th_farmer'))}</th><th>${esc(t('th_crop'))}</th><th>${esc(t('th_qty'))}</th><th>${esc(t('th_dates'))}</th><th style="text-align:end">${esc(t('th_bill'))}</th><th>${esc(t('th_status'))}</th><th></th></tr></thead><tbody>`+rows.map(b=>{const r=ROOMS[b.room]||ROOMS[0];return `<tr>
+  <td data-l="${esc(t('th_farmer'))}"><span><b>${esc(b.farmer)}</b><br><span class="small mute">${esc(b.village)}${b.village?', ':''}${esc(b.id)}${b.phone?', '+esc(b.phone):''}</span></span></td>
+  <td data-l="${esc(t('th_crop'))}"><span>${esc(t(b.crop))}, ${esc(t('room'))} ${r.n}${b.tier==='pri'?` <span class="pill w">${esc(t('k_pri'))}</span>`:''}</span></td>
+  <td data-l="${esc(t('th_qty'))}" class="n"><span>${nf(b.crates)} ${lang==='ar'?'صندوق':'crates'}<br><span class="small mute">${nf(bkKg(b))} kg</span></span></td>
+  <td data-l="${esc(t('th_dates'))}" class="nw"><span>${esc(dl(b.start))} – ${esc(dl(bkEnd(b)))}</span></td>
+  <td data-l="${esc(t('th_bill'))}" class="n"><span>${nf(billOf(b))}${b.free?`<br><span class="small mute">${esc(t('est_free'))}</span>`:''}</span></td>
+  <td data-l="${esc(t('th_status'))}"><span class="pill ${b.status==='in'?'':b.status==='reserved'?'w':'n'}">${esc(t('s_'+b.status))}</span></td>
+  <td><div class="acts">${b.status==='reserved'?`<button class="btn sm" type="button" data-bk="in" data-id="${esc(b.id)}">${esc(t('a_in'))}</button><button class="btn sm ghost" type="button" data-bk="cancel" data-id="${esc(b.id)}">${esc(t('a_cancel'))}</button>`:''}${b.status==='in'?`<button class="btn sm" type="button" data-bk="out" data-id="${esc(b.id)}">${esc(t('a_out'))}</button>`:''}<button class="btn sm ghost" type="button" data-bk="ticket" data-id="${esc(b.id)}">${esc(t('a_ticket'))}</button></div></td></tr>`}).join('')+`</tbody></table></div>`:`<p class="mute">${esc(t('no_bk'))}</p>`);
+ $('#bkMode').textContent=mode==='loading'?t('mode_loading'):mode==='shared'?t('mode_shared')+(store.bookings.some(b=>b.sample)?' '+t('mode_sample'):''):t('mode_local');
+}
+function formVals(){const crop=$('#bCrop').value,room=+$('#bRoom').value,crates=Math.max(0,Math.floor(+$('#bCrates').value||0)),start=$('#bStart').value,days=Math.max(0,Math.floor(+$('#bDays').value||0)),tier=($('input[name=tier]:checked')||{}).value||'std',free=$('#bFree').checked;return {crop,room,crates,start,days,tier,free}}
+function estimate(){
+ const f=formVals(),kg=f.crates*CRATE,pal=Math.ceil(f.crates/PERPAL);
+ const bill=f.crates&&f.days?billOf({...f,status:'reserved',inKg:0}):0;
+ const clash=f.start&&f.days&&pal?check(f.room,f.start,f.days,pal,f.tier):null;
+ setH($('#bEst'),`<div class="small mute">${esc(t('est_bill'))}</div><div class="big">EGP ${nf(bill)}</div><div class="small">${esc(t('est_line',{kg:nf(kg),p:pal,d:f.days}))} ${f.free?esc(t('est_free'))+' ':''}${f.start&&f.days?esc(t('est_pick',{d:dl(addDays(f.start,f.days))})):''}</div>`);
+ $('#bErr').textContent=clash?t('err_full',{k:t(f.tier==='pri'?'k_pri':'k_std'),r:ROOMS[f.room].n,d:dl(clash)}):'';
+ return {f,pal,clash};
+}
+$('#bCrop').addEventListener('change',()=>{$('#bRoom').value=String(CROP_ROOM[$('#bCrop').value]);estimate()});
+['#bRoom','#bCrates','#bDays','#bFree'].forEach(s=>$(s).addEventListener('input',estimate));
+$('#bStart').addEventListener('input',renderBookings);
+$$('input[name=tier]').forEach(e=>e.addEventListener('change',estimate));
+$('#occ').addEventListener('click',e=>{const c=e.target.closest('[data-cell]');if(!c)return;const [i,d]=c.dataset.cell.split('|');selCell=c.dataset.cell;$('#bRoom').value=i;if(CROP_ROOM[$('#bCrop').value]!==+i)$('#bCrop').value=ROOMS[+i].crops[0];$('#bStart').value=d;renderBookings();$('#bFarmer').focus()});
+$('#bkSearch').addEventListener('input',renderBookings);$('#bkFilter').addEventListener('change',renderBookings);
+$('#bkForm').addEventListener('submit',e=>{e.preventDefault();
+ const {f,clash}=estimate(),farmer=$('#bFarmer').value.trim();
+ if(!farmer||!f.crates||!f.start||!f.days){$('#bErr').textContent=t('err_req');return}
+ if(f.start<today()){$('#bErr').textContent=t('err_past');return}
+ if(clash)return;
+ const b={id:newId('B'),farmer,phone:$('#bPhone').value.trim(),village:$('#bVillage').value.trim(),crop:f.crop,room:f.room,crates:f.crates,start:f.start,days:f.days,tier:f.tier,free:f.free,status:'reserved',inKg:0,inDate:'',outDate:'',created:new Date().toISOString()};
+ put('bookings',b);toast(t('ok_booked',{id:b.id}));$('#bFarmer').value='';$('#bPhone').value='';$('#bVillage').value='';selCell=null;showTicket(b);
+});
+function ticketText(b){const r=ROOMS[b.room]||ROOMS[0];return t('tk',{id:b.id,f:b.farmer,c:cropLow(b.crop),cr:nf(b.crates),kg:nf(bkKg(b)),r:r.n,sp:r.sp,s:dl(b.start),d:b.days,e:dl(addDays(b.start,b.days)),tier:t(b.tier==='pri'?'tier_pri':'tier_std'),free:b.free?t('tk_free'):'',b:nf(billOf(b))})}
+function showTicket(b){openDlg(`<h2 style="margin:0">${esc(t('tk_title'))}</h2><p class="small mute" style="margin:0">${esc(t('tk_hint'))}</p><textarea id="tkT" readonly>${esc(ticketText(b))}</textarea><div class="row"><button class="btn" type="button" id="tkCopy">${esc(t('copy'))}</button><button class="btn ghost" type="button" id="tkClose">${esc(t('close'))}</button></div>`,box=>{box.querySelector('#tkClose').onclick=closeDlg;box.querySelector('#tkCopy').onclick=async ev=>{const ta=box.querySelector('#tkT');try{await navigator.clipboard.writeText(ta.value);ev.target.textContent=t('copied')}catch(er){ta.select();toast(t('copy_fail'))}}})}
+$('#bkTable').addEventListener('click',e=>{const btn=e.target.closest('[data-bk]');if(!btn)return;const b=store.bookings.find(x=>x.id===btn.dataset.id);if(!b)return;const a=btn.dataset.bk;
+ if(a==='ticket')return showTicket(b);
+ if(a==='cancel')return put('bookings',{...b,status:'cancelled'});
+ if(a==='in')return openDlg(`<h2 style="margin:0">${esc(t('w_title'))}</h2><p style="margin:0">${esc(b.farmer)}: ${nf(b.crates)} ${lang==='ar'?'صندوق':'crates of'} ${esc(cropLow(b.crop))}</p><label class="f"><span>${esc(t('w_kg'))}</span><input id="wKg" type="number" min="1" step="1" value="${Math.round(b.crates*CRATE)}" inputmode="numeric"></label><div class="row"><button class="btn" type="button" id="wOk">${esc(t('confirm'))}</button><button class="btn ghost" type="button" id="wNo">${esc(t('close'))}</button></div>`,box=>{box.querySelector('#wNo').onclick=closeDlg;box.querySelector('#wOk').onclick=()=>{const kg=Math.max(1,Math.round(+box.querySelector('#wKg').value||0));put('bookings',{...b,status:'in',inKg:kg,inDate:today(),start:b.start>today()?today():b.start});closeDlg()}});
+ if(a==='out'){const T=today(),d=Math.max(1,diff(b.inDate||b.start,T)),nb={...b,status:'out',outDate:T,inDate:b.inDate||b.start};return openDlg(`<h2 style="margin:0">${esc(t('c_title'))}</h2><p style="margin:0">${esc(b.farmer)}: ${nf(bkKg(b))} kg ${esc(cropLow(b.crop))}</p><p style="margin:0">${esc(t('c_days',{d,s:dl(nb.inDate)}))}</p><div class="est"><div class="small mute">${esc(t('c_due'))}</div><div class="big">EGP ${nf(billOf(nb))}</div></div><div class="row"><button class="btn" type="button" id="cOk">${esc(t('confirm'))}</button><button class="btn ghost" type="button" id="cNo">${esc(t('close'))}</button></div>`,box=>{box.querySelector('#cNo').onclick=closeDlg;box.querySelector('#cOk').onclick=()=>{put('bookings',nb);closeDlg()}})}
+});
+
+/* ---------- equipment ---------- */
+function trow(tag,desc,val){return `<tr><td data-l="${esc(t('th_desc'))}"><span>${esc(desc)}</span></td><td data-l="${esc(t('th_tag'))}" class="nw small mute"><span>${esc(tag)}</span></td><td data-l="${esc(t('th_val'))}" class="n"><span>${val}</span></td></tr>`}
+function ttable(rows){return `<div class="scroll"><table class="stack"><thead><tr><th>${esc(t('th_desc'))}</th><th>${esc(t('th_tag'))}</th><th style="text-align:end">${esc(t('th_val'))}</th></tr></thead><tbody>${rows.join('')}</tbody></table></div>`}
+const chs=s=>{const k=s==='run'?'v_run':s==='trip'?'v_trip':s==='rest'?'v_rest':'v_stby';return `<span class="pill ${s==='trip'?'b':s==='run'?'':'n'}">${esc(t(k))}</span>`};
+function meter(tag,desc,val,al,tr,max){const c=val>=tr?'b':val>=al?'w':'';return `<div class="meter"><div>${esc(desc)} <span class="small mute">${esc(tag)}</span></div><div class="track" role="img" aria-label="${esc(desc)} ${nf(val)} ppm"><span class="${c}" style="width:${Math.min(100,val/max*100)}%"></span><i style="inset-inline-start:${al/max*100}%"></i><i class="t" style="inset-inline-start:${tr/max*100}%"></i></div><div style="text-align:end;white-space:nowrap"><b>${nf(val)} ppm</b> <span class="pill ${c}">${esc(t(c==='b'?'g_tr':c==='w'?'g_al':'g_ok'))}</span></div></div>`}
+function tkDays(){const m=store.maint.find(x=>x.tag==='TK-209');return m?Math.max(0,diff(m.last,today())):3}
+function renderMonitor(){
+ const v=V;
+ setH($('#moRooms'),v.rooms.map(r=>roomCard(r,true)).join(''));
+ const ch=v.cha==='run'&&v.chb!=='run'?` <span class="small mute">${esc(t('duty',{p:nf(v.duty*100)}))}</span>`:'';
+ const tk=Math.min(100,tkDays()*30/200*100);
+ setH($('#moThermal'),ttable([
+  trow('CH-501A',t('d_cha'),chs(v.cha)+ch),trow('CH-501B',t('d_chb'),chs(v.chb)),
+  trow('TT-112',t('d_tt112'),nf(v.tt112)+' °C'),trow('TT-113',t('d_tt113'),nf(v.tt113)+' °C'),trow('FT-111',t('d_ft111'),nf(v.ft111,1)+' m³/h'),trow('LT-101',t('d_lt101'),nf(v.lt101)+' %'),
+  trow('XV-124',t('d_xv124'),esc(t(v.tr?'to_flare':'to_burn'))),trow('PT-129',t('d_pt129'),nf(v.pt129,2)+' kPa'),trow('TT-121',t('d_tt121'),nf(v.tt121,1)+' °C'),trow('PDT-128',t('d_pdt128'),nf(v.pdt128,2)+' kPa'),trow('TK-209',t('d_tk209'),tk>80?`<span class="pill w">${nf(tk)} %</span>`:nf(tk)+' %'),
+  trow('FT-146',t('d_ft146'),nf(v.ft146,1)+' m³/h'),trow('FT-145',t('d_ft145'),nf(v.ft145,1)+' m³/h'),trow('KY-904',t('d_ky904'),v.cool?nf(v.gue,2):'–'),trow('',t('d_ta'),nf(v.Ta,1)+' °C')]));
+ setH($('#moPower'),ttable([trow('PV-801',t('d_pv'),nf(v.pv,1)+' kW'),trow('BT-804',t('d_soc'),nf(v.soc)+' %'),trow('DB-807',t('d_load'),nf(v.load,1)+' kW'),trow('IV-806A/B/C',t('d_inv'),esc(t('v_inv'))),trow('PM-807',t('d_kva'),nf(v.kva,1)+' kVA'),trow('KM-807D',t('d_km'),v.shed?`<span class="pill w">${esc(t('v_shed'))}</span>`:esc(t('v_closed')))]));
+ setH($('#moGas'),meter('AT-122',t('d_at122'),v.at122,35,100,150)+meter('AT-203',t('d_at203'),v.at203,35,100,150)+meter('AT-201',t('d_at201'),v.at201,25,150,200)+meter('AT-202',t('d_at202'),v.at202,25,150,200));
+ const e=(n,ok,txt)=>`<div><span class="small mute">${esc(t(n))}</span><b style="color:${ok?'var(--g)':'var(--bad)'}">${esc(txt)}</b></div>`;
+ setH($('#moEsd'),e('e_701',!v.tr,t(v.tr?'v_trip':v.rest?'v_rest':'v_ok'))+e('e_702a',!v.tr,t(v.tr?'v_trip':'v_ok'))+e('e_702b',!v.tr,t(v.tr?'v_trip':'v_ok'))+e('e_estop',!v.estop,t(v.estop?'v_press':'v_rel'))+e('e_fan',true,t(v.fan?'v_on':'v_off'))+e('e_flare',!v.tr,t(v.tr?'v_flare':'v_shut')));
+ setH($('#moScen'),[['nh3','sc_nh3'],['co','sc_co'],['door','sc_door'],['estop','sc_estop'],['over','sc_over']].map(x=>`<button type="button" class="btn sm ${S.sc[x[0]]&&S.sc[x[0]].on?'on':'ghost'}" data-sc="${x[0]}" aria-pressed="${!!(S.sc[x[0]]&&S.sc[x[0]].on)}">${esc(t(x[1]))}</button>`).join(''));
+ setH($('#moAlarms'),alarmList(40));
+}
+$('#moScen').addEventListener('click',e=>{const b=e.target.closest('[data-sc]');if(!b)return;const k=b.dataset.sc,now=Date.now(),s=S.sc[k];if(s&&s.on){s.on=false;s.t1=now}else S.sc[k]={on:true,t0:now};tick()});
+$('#resetBtn').addEventListener('click',()=>{if(!S.trip){toast(t('reset_none'));return}if(S.init.length){toast(t('reset_blocked',{x:S.init.join(', ')}));return}S.trip=false;S.restartUntil=Date.now()+25000;toast(t('reset_ok'));tick()});
+
+/* ---------- charts ---------- */
+function chart(id,cfg){
+ const fig=$('#'+id);if(!fig||!fig.offsetParent)return;const svg=fig.querySelector('svg'),tip=fig.querySelector('.tip');const W=fig.clientWidth,H=fig.clientHeight;if(!W)return;
+ const nar=W<520,m={l:42,r:cfg.labels?(nar?40:96):16,t:12,b:28},xs=cfg.x,n=xs.length,x0=xs[0],x1=xs[n-1];
+ const X=v=>m.l+(v-x0)/(x1-x0)*(W-m.l-m.r),Y=v=>m.t+(1-(v-cfg.min)/(cfg.max-cfg.min))*(H-m.t-m.b);
+ let g='';for(let y=cfg.min;y<=cfg.max+1e-9;y+=cfg.step)g+=`<line class="grid" x1="${m.l}" x2="${W-m.r}" y1="${Y(y)}" y2="${Y(y)}"/><text class="ax" x="${m.l-6}" y="${Y(y)+4}" text-anchor="end">${nf(y)}</text>`;
+ const st=new Date(x0);st.setMinutes(0,0,0);for(let k=st.getTime()+3.6e6;k<=x1;k+=3.6e6){const hh=new Date(k).getHours();if(hh%(nar?12:6))continue;g+=`<text class="ax" x="${X(k)}" y="${H-8}" text-anchor="middle">${pad2(hh)}:00</text>`}
+ cfg.series.forEach(s=>{const d=s.v.map((y,i)=>(i?'L':'M')+X(xs[i]).toFixed(1)+' '+Y(y).toFixed(1)).join('');if(s.area)g+=`<path d="${d}L${X(x1)} ${Y(cfg.min)}L${X(x0)} ${Y(cfg.min)}Z" fill="${s.c}" opacity=".16"/>`;g+=`<path d="${d}" fill="none" stroke="${s.c}" stroke-width="2" stroke-linejoin="round"/>`});
+ if(cfg.labels){const ls=cfg.series.map(s=>({y:Y(s.v[n-1]),s})).sort((a,b)=>a.y-b.y);for(let i=1;i<ls.length;i++)if(ls[i].y-ls[i-1].y<16)ls[i].y=ls[i-1].y+16;ls.forEach(l=>g+=`<circle cx="${X(x1)}" cy="${Y(l.s.v[n-1])}" r="4" fill="${l.s.c}" stroke="var(--bg)" stroke-width="2"/><text class="lb" x="${W-m.r+10}" y="${l.y+4}">${esc(nar?l.s.short:l.s.name)}</text>`)}
+ g+=`<line id="${id}-hl" x1="0" x2="0" y1="${m.t}" y2="${H-m.b}" stroke="var(--mute)" stroke-dasharray="3 3" style="display:none"/>`;
+ svg.innerHTML=g;const hl=svg.querySelector('line[id$="-hl"]');
+ fig.onpointermove=e=>{const r=svg.getBoundingClientRect(),px=e.clientX-r.left;if(px<m.l||px>W-m.r){hl.style.display='none';tip.hidden=true;return}const i=Math.max(0,Math.min(n-1,Math.round((px-m.l)/(W-m.l-m.r)*(n-1))));const x=X(xs[i]);hl.setAttribute('x1',x);hl.setAttribute('x2',x);hl.style.display='';tip.innerHTML=`<b>${hm(xs[i])}</b><br>`+cfg.series.map(s=>`<span style="color:${s.c}">●</span> ${esc(s.name)}: ${nf(s.v[i],cfg.dp)} ${esc(cfg.unit)}`).join('<br>');tip.hidden=false;const tw=tip.offsetWidth;tip.style.left=Math.min(W-tw-4,Math.max(4,x+12-(x>W/2?tw+24:0)))+'px';tip.style.top='8px'};
+ fig.onpointerleave=()=>{hl.style.display='none';tip.hidden=true};
+}
+function drawCharts(){
+ if(view!=='monitor'||!V)return;const ss=socSeries(Date.now()),pts=ss.pts,xs=pts.map(p=>p.m);
+ const rs=ROOMS.map(r=>({name:t('room')+' '+r.n+', '+r.sp+' °C',short:'R'+r.n,c:r.c,v:xs.map(m=>roomT(r,m))}));
+ setH($('#lgRooms'),rs.map(s=>`<span><b class="dot" style="background:${s.c}"></b>${esc(s.name)}</span>`).join(''));
+ chart('chRooms',{x:xs,series:rs,min:0,max:16,step:4,unit:'°C',dp:1,labels:true});
+ const pmax=Math.max(10,Math.ceil(Math.max(...pts.map(p=>p.pv))/5)*5);
+ const ps=[{name:t('s_pv'),short:'PV',c:'var(--r4)',v:pts.map(p=>p.pv),area:true},{name:t('s_load'),short:t('s_load'),c:'var(--r1)',v:pts.map(p=>p.load)}];
+ setH($('#lgPower'),ps.map(s=>`<span><b class="dot" style="background:${s.c}"></b>${esc(s.name)}</span>`).join(''));
+ chart('chPower',{x:xs,series:ps,min:0,max:pmax,step:5,unit:'kW',dp:1,labels:false});
+ chart('chSoc',{x:xs,series:[{name:t('s_soc'),short:'SOC',c:'var(--g)',v:pts.map(p=>p.soc),area:true}],min:0,max:100,step:25,unit:'%',dp:0,labels:false});
+}
+
+/* ---------- straw and stalks ---------- */
+const RES=['rice','maize','cotton'];
+const lastCount=()=>store.intake.filter(x=>x.type==='stock').sort((a,b)=>a.date<b.date?1:-1)[0];
+function stockKg(){
+ const st=lastCount(),d0=st?st.date:addDays(today(),-1);
+ let kg=st?st.kg:0;store.intake.forEach(x=>{if(RES.includes(x.type)&&x.date>d0)kg+=x.kg});
+ let use=0;const T=today();for(let d=addDays(d0,1);d<T;d=addDays(d,1))use+=dayFuel(d);use+=V?V.today.fuel:0;
+ return Math.max(0,kg-use);
+}
+function drawStore(){
+ const s=$('#storeSvg');if(!s||view!=='intake'||!V)return;const W=s.clientWidth,H=s.clientHeight;if(!W)return;
+ const k=stockKg(),bayCap=61000/4,x0=12,x1=W-12,bw=(x1-x0)/4,top=10,eave=36,base=H-48;
+ let g=`<path d="M${x0-6} ${eave}L${(x0+x1)/2} ${top}L${x1+6} ${eave}" fill="none" stroke="var(--mute)" stroke-width="3" stroke-linejoin="round"/>`;
+ for(let i=0;i<=4;i++)g+=`<line x1="${x0+bw*i}" x2="${x0+bw*i}" y1="${eave-(i===0||i===4?0:0)}" y2="${base}" stroke="var(--line)" stroke-width="${i===0||i===4?3:1.5}"/>`;
+ for(let i=0;i<4;i++){
+  const f=Math.max(0,Math.min(1,(k-i*bayCap)/bayCap)),ph=(base-eave-14)*f,bx=x0+bw*(lang==='ar'?3-i:i),m=bx+bw/2;
+  if(f>0.01){g+=`<path d="M${bx+5} ${base}C${bx+bw*0.12} ${base-ph*1.3} ${bx+bw*0.88} ${base-ph*1.3} ${bx+bw-5} ${base}Z" fill="var(--mat)" opacity=".92"/>`;for(let j=0;j<7;j++){const sx=bx+bw*(0.2+0.09*j),sy=base-ph*(0.25+0.5*((j*37)%7)/7);if(ph>20)g+=`<line x1="${sx}" y1="${sy}" x2="${sx+bw*0.07}" y2="${sy-6}" stroke="var(--bg)" stroke-width="1.4" opacity=".45" stroke-linecap="round"/>`}}
+  const lab=f>=0.98?t('full'):f<=0.02?t('empty'):nf(f*100)+' %';
+  g+=`<text x="${m}" y="${base+20}" text-anchor="middle" style="font-size:14px;font-weight:600">${esc(t('bay',{n:i+1}))}</text><text x="${m}" y="${base+38}" text-anchor="middle" class="ax">${esc(lab)}</text>`;
+ }
+ g+=`<line x1="${x0-8}" x2="${x1+8}" y1="${base}" y2="${base}" stroke="var(--ink)" stroke-width="2"/>`;
+ s.innerHTML=g;s.setAttribute('aria-label',nf(k/1000,1)+' t');
+}
+function renderIntake(){
+ const k=stockKg(),use=dayFuel(today()),days=k/use;
+ $('#inLead').textContent=days>=60?t('in_lead_m',{t:nf(k/1000,k<1e4?1:0),n:nf(Math.round(days/30))}):t('in_lead_d',{t:nf(k/1000,k<1e4?1:0),n:nf(days)});
+ drawStore();
+ if(!$('#iDate').value)$('#iDate').value=today();
+ const rows=[...store.intake].sort((a,b)=>a.date<b.date?1:a.date>b.date?-1:0);
+ setH($('#inList'),rows.map(x=>{
+  const what=x.type==='stock'?t('log_stock',{kg:nf(x.kg)}):t('log_load',{w:x.sup||t('log_someone'),kg:nf(x.kg),m:t('lg_'+x.type)});
+  const sub=[];if(x.moist)sub.push(esc(t('log_moist',{m:nf(x.moist,x.moist%1?1:0)}))+(x.moist>20?` <span class="pill w">${esc(t('wet'))}</span>`:''));if(x.note)sub.push(esc(x.note));
+  return `<div class="log"><div class="d">${esc(dl(x.date))}<small>${esc(wd(x.date))}</small></div><div><p>${esc(what)}</p>${sub.length?`<div class="small mute">${sub.join('. ')}</div>`:''}</div><div class="x"><button class="btn sm ghost" type="button" data-del="${esc(x.id)}">${esc(t('del'))}</button></div></div>`}).join(''));
+ const st=lastCount(),d0=st?st.date:'',tot={};
+ store.intake.forEach(x=>{if(RES.includes(x.type)&&x.date>d0){const n=x.sup||t('log_someone');tot[n]=(tot[n]||0)+x.kg}});
+ const list=Object.entries(tot).sort((a,b)=>b[1]-a[1]),mx=list.length?list[0][1]:1;
+ setH($('#inWho'),list.length?list.map(([n,kg])=>`<div class="who"><span>${esc(n)}</span><div class="tr"><span style="width:${kg/mx*100}%"></span></div><b style="text-align:end;white-space:nowrap">${nf(kg/1000,1)}${lang==='ar'?' طن':' t'}</b></div>`).join(''):`<p class="mute">${esc(t('in_who_none'))}</p>`);
+}
+$('#inForm').addEventListener('submit',e=>{e.preventDefault();const date=$('#iDate').value,type=$('#iType').value,kg=Math.round(+$('#iKg').value||0);if(!date||!type||kg<=0){$('#iErr').textContent=t('err_in');return}$('#iErr').textContent='';put('intake',{id:newId('R'),date,type,sup:$('#iSup').value.trim(),kg,moist:+$('#iMoist').value||0,note:$('#iNote').value.trim(),created:new Date().toISOString()});toast(type==='stock'?t('log_stock',{kg:nf(kg)}):t('ok_in',{kg:nf(kg),m:t('lg_'+type)}));['#iSup','#iKg','#iMoist','#iNote'].forEach(s=>$(s).value='')});
+$('#inList').addEventListener('click',e=>{const b=e.target.closest('[data-del]');if(b)drop('intake',b.dataset.del)});
+
+/* ---------- jobs ---------- */
+function renderMaint(){
+ const T=today(),rows=store.maint.map(m=>({...m,due:diff(T,addDays(m.last,m.every))})).sort((a,b)=>a.due-b.due);
+ setH($('#mtList'),rows.map(m=>{const meta=[m.tag,m.owner,m.every===1?t('daily'):t('every',{n:m.every}),t('last',{d:dl(m.last)})+(m.by?' '+t('by',{b:m.by}):'')].filter(Boolean).map(esc).join(', ');
+  return `<div class="mt"><div><h3>${esc(m.task)}</h3><div class="small mute">${meta}</div></div><div class="row" style="justify-content:flex-end"><span class="pill ${m.due<0?'b':m.due===0?'w':'n'}">${esc(m.due<0?t('overdue',{n:-m.due}):m.due===0?t('due_today'):t('due_in',{n:m.due}))}</span><button class="btn sm" type="button" data-done="${esc(m.id)}">${esc(t('done_btn'))}</button><button class="btn sm ghost" type="button" data-mdel="${esc(m.id)}">${esc(t('del'))}</button></div></div>`}).join(''));
+}
+try{$('#mBy').value=localStorage.getItem('ace-by')||''}catch(e){}
+$('#mBy').addEventListener('change',()=>{try{localStorage.setItem('ace-by',$('#mBy').value.trim())}catch(e){}});
+$('#mtList').addEventListener('click',e=>{const d=e.target.closest('[data-done]'),x=e.target.closest('[data-mdel]');if(d){const m=store.maint.find(y=>y.id===d.dataset.done);if(m)put('maint',{...m,last:today(),by:$('#mBy').value.trim()})}if(x)drop('maint',x.dataset.mdel)});
+$('#mtForm').addEventListener('submit',e=>{e.preventDefault();const task=$('#mTask').value.trim(),every=Math.round(+$('#mEvery').value||0);if(!task||every<1){$('#mErr').textContent=t('err_mt');return}$('#mErr').textContent='';put('maint',{id:newId('M'),task,tag:$('#mTag').value.trim(),every,last:today(),owner:$('#mOwner').value.trim(),by:'',created:new Date().toISOString()});['#mTask','#mTag','#mOwner'].forEach(s=>$(s).value='')});
+
+/* ---------- loop ---------- */
+let lastChart=0;
+function tick(){const now=Date.now();V=live(now);evaluate(V,now);renderAll();if(now-lastChart>60000){lastChart=now;drawCharts();drawStore()}}
+const ro=new ResizeObserver(()=>{drawMimic();drawCharts();drawStore()});ro.observe($('main'));
+fillSelects();
+V=live(Date.now());
+applyLang();
+route();
+connect();
+tick();
+setInterval(tick,2000);
+}
+</script>
+</body>
+</html>
